@@ -174,79 +174,81 @@
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
-  <!-- ==================== MANDATORY LOGIN / SIGN-UP GATE ==================== -->
+  <!-- ==================== MANDATORY PHONE + OTP LOGIN / SIGN-UP GATE ==================== -->
   <div id="authGateScreen" class="fixed inset-0 z-[90] bg-slate-950 text-white overflow-y-auto flex items-start justify-center px-4 py-8 sm:py-10">
     <div class="w-full max-w-md my-auto space-y-5 anim-modal">
-      <!-- Brand Header -->
       <div class="text-center space-y-2">
         <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-600 to-fuchsia-600 text-white font-display font-extrabold text-xl flex items-center justify-center shadow-lg shadow-indigo-500/30">HL</div>
         <h1 id="gateAppName" class="text-2xl font-extrabold font-display tracking-tight">HSLC Learning Hub</h1>
         <p class="text-xs text-slate-400">ASSEB Class 10 (2027) • Official Student Portal by Sabiha Farhin Laskar</p>
       </div>
 
-      <!-- Auth Card -->
       <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-5">
         <!-- Mode Switcher -->
         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-950 border border-slate-800">
-          <button type="button" id="tabBtnSignUp" onclick="setAuthGateMode('signup')" class="py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">Create Account</button>
+          <button type="button" id="tabBtnSignUp" onclick="setAuthGateMode('signup')" class="py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">New Student</button>
           <button type="button" id="tabBtnSignIn" onclick="setAuthGateMode('signin')" class="py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">Sign In</button>
         </div>
 
-        <!-- Continue with Google Button -->
-        <button type="button" onclick="startGoogleSignIn()" class="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm shadow-sm transition">
-          <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59a14.5 14.5 0 010-9.18l-7.98-6.19a24.01 24.01 0 000 21.56l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-          <span>Continue with Google</span>
-        </button>
-
-        <div class="flex items-center gap-3 text-[11px] text-slate-500">
-          <div class="flex-1 h-px bg-slate-800"></div>
-          <span>OR WITH EMAIL</span>
-          <div class="flex-1 h-px bg-slate-800"></div>
-        </div>
-
-        <!-- Error / Info Box -->
+        <!-- Error / Status Box -->
         <div id="gateAlertBox" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs leading-relaxed"></div>
+        <div id="gateSuccessBox" class="hidden p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs leading-relaxed"></div>
 
-        <!-- SIGN UP FORM (Full Name + Unique Username + Email + Password) -->
-        <form id="formGateSignUp" onsubmit="handleEmailSignUp(event)" class="space-y-3">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-300 mb-1">Full Name</label>
-            <input id="suFullName" type="text" required minlength="2" maxlength="50" placeholder="e.g. Aarav Das" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-300 mb-1">Unique Username</label>
-            <div class="relative">
-              <span class="absolute left-3.5 top-2.5 text-sm font-bold text-slate-500">@</span>
-              <input id="suUsername" type="text" required minlength="3" maxlength="20" oninput="checkUsernameLive('suUsername','suUsernameMsg','btnSuSubmit')" placeholder="aarav_2027" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <!-- Invisible reCAPTCHA Container for Firebase Phone Auth -->
+        <div id="recaptchaContainer"></div>
+
+        <!-- STEP 1: PHONE ENTRY -->
+        <form id="formPhoneStep" onsubmit="handleSendOtp(event)" class="space-y-3.5">
+          <div id="signupOnlyFields" class="space-y-3.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">Full Name</label>
+              <input id="phFullName" type="text" minlength="2" maxlength="50" placeholder="e.g. Aarav Das" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
-            <div id="suUsernameMsg" class="text-[11px] font-semibold mt-1 text-slate-400">3–20 chars: lowercase letters, numbers, underscore.</div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">Unique Username</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-2.5 text-sm font-bold text-slate-500">@</span>
+                <input id="phUsername" type="text" minlength="3" maxlength="20" oninput="checkUsernameLive('phUsername','phUsernameMsg','btnSendOtp')" placeholder="aarav_2027" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div id="phUsernameMsg" class="text-[11px] font-semibold mt-1 text-slate-400">3–20 chars: lowercase letters, numbers, underscore.</div>
+            </div>
           </div>
+
           <div>
-            <label class="block text-[11px] font-bold text-slate-300 mb-1">Email Address</label>
-            <input id="suEmail" type="email" required placeholder="student@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Mobile Number (OTP Verification)</label>
+            <div class="flex items-center gap-2">
+              <div class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-slate-200 flex-shrink-0">+91</div>
+              <input id="phNumber" type="tel" inputmode="numeric" maxlength="10" required placeholder="10-digit mobile number" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono tracking-wider text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
           </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-300 mb-1">Password</label>
-            <input id="suPassword" type="password" required minlength="6" placeholder="Minimum 6 characters" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-          <button type="submit" id="btnSuSubmit" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-md shadow-indigo-600/25 disabled:opacity-50 transition">Create Student Account</button>
+
+          <button type="submit" id="btnSendOtp" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-md shadow-indigo-600/25 disabled:opacity-50 transition">Send OTP</button>
         </form>
 
-        <!-- SIGN IN FORM (Email or @username + Password) -->
-        <form id="formGateSignIn" onsubmit="handleEmailSignIn(event)" class="hidden space-y-3">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-300 mb-1">Email or @username</label>
-            <input id="siIdentifier" type="text" required placeholder="student@gmail.com or aarav_2027" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <!-- STEP 2: OTP VERIFICATION -->
+        <form id="formOtpStep" onsubmit="handleVerifyOtp(event)" class="hidden space-y-4">
+          <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">OTP Sent To</div>
+              <div id="otpTargetPhone" class="text-sm font-extrabold font-mono text-indigo-400">+91 0000000000</div>
+            </div>
+            <button type="button" onclick="resetToPhoneStep()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">Change</button>
           </div>
+
           <div>
-            <label class="block text-[11px] font-bold text-slate-300 mb-1">Password</label>
-            <input id="siPassword" type="password" required placeholder="Enter your password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Enter 6-Digit OTP</label>
+            <input id="otpCodeInput" type="text" inputmode="numeric" maxlength="6" required placeholder="••••••" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)" class="w-full text-center tracking-[0.55em] font-mono text-xl px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
-          <button type="submit" id="btnSiSubmit" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-md shadow-indigo-600/25 transition">Sign In to Portal</button>
+
+          <button type="submit" id="btnVerifyOtp" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md shadow-emerald-600/25 disabled:opacity-50 transition">Verify OTP &amp; Continue</button>
+
+          <div class="text-center">
+            <button type="button" id="btnResendOtp" onclick="resendOtp()" disabled class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 disabled:text-slate-500">Resend OTP</button>
+          </div>
         </form>
       </div>
 
-      <p class="text-center text-[11px] text-slate-500">Your Name, @username &amp; Email are saved securely for your official Mock Test scorecards.</p>
+      <p class="text-center text-[11px] text-slate-500">Your Name, @username &amp; Mobile Number are saved securely for your official Mock Test scorecards.</p>
     </div>
   </div>
 
@@ -256,7 +258,7 @@
       <div class="text-center">
         <img id="onboardAvatar" src="" alt="Avatar" class="w-16 h-16 mx-auto rounded-full object-cover ring-2 ring-indigo-500 mb-3 bg-indigo-600" />
         <h3 class="text-xl font-extrabold font-display">Finish Your Student Profile</h3>
-        <p id="onboardEmailLabel" class="text-xs text-indigo-400 font-semibold mt-1"></p>
+        <p id="onboardEmailLabel" class="text-xs text-indigo-400 font-semibold mt-1 font-mono"></p>
       </div>
       <div class="space-y-3.5">
         <div>
@@ -470,7 +472,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-2xl font-extrabold font-display">Subject-Wise Mock Tests</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Every subject has its own separate test. Results show your verified name, @username &amp; email.</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Every subject has its own separate test. Results show your verified name, @username &amp; mobile number.</p>
             </div>
             <div id="mockAuthBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold"></div>
           </div>
@@ -570,7 +572,7 @@
             <div class="min-w-0">
               <div id="moreFullName" class="font-extrabold text-base truncate">Student</div>
               <div id="moreUsername" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 truncate">@username</div>
-              <div id="moreEmail" class="text-xs text-slate-500 truncate">email@example.com</div>
+              <div id="moreEmail" class="text-xs text-slate-500 truncate font-mono">+91 00000 00000</div>
             </div>
           </div>
           <button type="button" onclick="signOutUser()" class="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold">Sign Out</button>
@@ -1028,20 +1030,89 @@
     lsSet('hslc_theme', isDark ? 'dark' : 'light');
   }
 
-  // ==================== AUTH GATE & SECURE ACCOUNTS ====================
-  function setAuthGateMode(mode) {
-    document.getElementById('gateAlertBox').classList.add('hidden');
-    const isUp = mode === 'signup';
-    document.getElementById('formGateSignUp').classList.toggle('hidden', !isUp);
-    document.getElementById('formGateSignIn').classList.toggle('hidden', isUp);
-    document.getElementById('tabBtnSignUp').className = 'py-2 rounded-xl text-xs font-bold transition ' + (isUp ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white');
-    document.getElementById('tabBtnSignIn').className = 'py-2 rounded-xl text-xs font-bold transition ' + (!isUp ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white');
+  // ==================== PHONE + OTP AUTH GATE & SECURE ACCOUNTS ====================
+  state.authMode = 'signup';
+  state.confirmationResult = null;
+  state.pendingPhoneE164 = '';
+  state.pendingSignupData = null;
+  state.resendCooldownId = null;
+
+  function getRecaptchaVerifier() {
+    if (!fbAuth) return null;
+    if (window._hslcRecaptcha) return window._hslcRecaptcha;
+    window._hslcRecaptcha = new firebase.auth.RecaptchaVerifier('recaptchaContainer', {
+      size: 'invisible',
+      callback: () => {}
+    });
+    return window._hslcRecaptcha;
   }
 
+  function clearRecaptcha() {
+    if (window._hslcRecaptcha) {
+      try { window._hslcRecaptcha.clear(); } catch {}
+      window._hslcRecaptcha = null;
+    }
+    const c = document.getElementById('recaptchaContainer');
+    if (c) c.innerHTML = '';
+  }
+
+  function setAuthGateMode(mode) {
+    state.authMode = mode;
+    hideGateMessages();
+    const isUp = mode === 'signup';
+    document.getElementById('signupOnlyFields').classList.toggle('hidden', !isUp);
+    document.getElementById('formPhoneStep').classList.remove('hidden');
+    document.getElementById('formOtpStep').classList.add('hidden');
+    document.getElementById('tabBtnSignUp').className = 'py-2 rounded-xl text-xs font-bold transition ' + (isUp ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white');
+    document.getElementById('tabBtnSignIn').className = 'py-2 rounded-xl text-xs font-bold transition ' + (!isUp ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white');
+    document.getElementById('btnSendOtp').disabled = false;
+    document.getElementById('btnSendOtp').textContent = isUp ? 'Send OTP & Register' : 'Send OTP to Sign In';
+  }
+
+  function hideGateMessages() {
+    document.getElementById('gateAlertBox').classList.add('hidden');
+    document.getElementById('gateSuccessBox').classList.add('hidden');
+  }
   function showGateAlert(msg) {
+    document.getElementById('gateSuccessBox').classList.add('hidden');
     const b = document.getElementById('gateAlertBox');
     b.textContent = msg;
     b.classList.remove('hidden');
+  }
+  function showGateSuccess(msg) {
+    document.getElementById('gateAlertBox').classList.add('hidden');
+    const b = document.getElementById('gateSuccessBox');
+    b.textContent = msg;
+    b.classList.remove('hidden');
+  }
+
+  function resetToPhoneStep() {
+    clearInterval(state.resendCooldownId);
+    state.confirmationResult = null;
+    hideGateMessages();
+    document.getElementById('formOtpStep').classList.add('hidden');
+    document.getElementById('formPhoneStep').classList.remove('hidden');
+    document.getElementById('otpCodeInput').value = '';
+    document.getElementById('btnSendOtp').disabled = false;
+    document.getElementById('btnSendOtp').textContent = state.authMode === 'signup' ? 'Send OTP & Register' : 'Send OTP to Sign In';
+  }
+
+  function startResendTimer(seconds) {
+    const btn = document.getElementById('btnResendOtp');
+    let left = seconds;
+    btn.disabled = true;
+    btn.textContent = `Resend OTP in ${left}s`;
+    clearInterval(state.resendCooldownId);
+    state.resendCooldownId = setInterval(() => {
+      left--;
+      if (left <= 0) {
+        clearInterval(state.resendCooldownId);
+        btn.disabled = false;
+        btn.textContent = 'Resend OTP';
+      } else {
+        btn.textContent = `Resend OTP in ${left}s`;
+      }
+    }, 1000);
   }
 
   let _uTimer = null;
@@ -1082,184 +1153,233 @@
         msg.className = 'text-[11px] font-bold mt-1 text-amber-400';
         msg.textContent = 'Could not check availability. Check internet.';
       }
-    }, 280);
+    }, 260);
   }
 
-  async function handleEmailSignUp(e) {
+  async function handleSendOtp(e) {
     e.preventDefault();
-    document.getElementById('gateAlertBox').classList.add('hidden');
-    const fullName = document.getElementById('suFullName').value.trim();
-    const username = document.getElementById('suUsername').value.trim().toLowerCase();
-    const email = document.getElementById('suEmail').value.trim().toLowerCase();
-    const password = document.getElementById('suPassword').value;
-    if (!fullName || username.length < 3 || !email || password.length < 6) {
-      showGateAlert('Please fill all fields properly (password min 6 chars).');
+    hideGateMessages();
+
+    const digits = (document.getElementById('phNumber').value || '').replace(/[^0-9]/g, '');
+    if (digits.length !== 10) {
+      showGateAlert('Please enter a valid 10-digit Indian mobile number.');
       return;
     }
-    const btn = document.getElementById('btnSuSubmit');
-    btn.disabled = true;
-    btn.textContent = 'Creating Account...';
+    const phoneE164 = '+91' + digits;
 
-    try {
-      // 1. Verify username uniqueness
-      const taken = await rtdbGet('usernames/' + username);
-      if (taken) {
-        showGateAlert('@' + username + ' is already taken. Choose another username.');
-        btn.disabled = false; btn.textContent = 'Create Student Account';
+    if (state.authMode === 'signup') {
+      const fullName = document.getElementById('phFullName').value.trim();
+      const username = document.getElementById('phUsername').value.trim().toLowerCase();
+      if (fullName.length < 2) {
+        showGateAlert('Please enter your Full Name.');
         return;
       }
-      // 2. Check if email already registered
-      const allUsers = (await rtdbGet('users')) || {};
-      const dupEmail = Object.values(allUsers).find(u => (u.email || '').toLowerCase() === email);
-      if (dupEmail) {
-        showGateAlert('An account with this email already exists. Switch to Sign In.');
-        btn.disabled = false; btn.textContent = 'Create Student Account';
+      if (username.length < 3 || !state.usernameOk) {
+        showGateAlert('Please choose an available unique @username (min 3 characters).');
         return;
       }
-
-      const uid = 'stu_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
-      const pwHash = await sha256Hex('hslc2027:' + email + ':' + password);
-      const profile = {
-        uid,
-        fullName,
-        username,
-        email,
-        photoURL: '',
-        authProvider: 'email',
-        pwHash,
-        joinedAt: Date.now(),
-        lastActive: Date.now(),
-        status: 'active',
-        stats: { testsTaken: 0, bestPercent: 0 }
-      };
-      await rtdbPut('usernames/' + username, uid);
-      await rtdbPut('users/' + uid, profile);
-      lsSet('hslc_session_uid', uid);
-      enterAppWithProfile(profile);
-      showToast('Account created! Welcome, ' + fullName);
-    } catch (err) {
-      showGateAlert('Signup error: ' + (err.message || 'Check internet connection.'));
-      btn.disabled = false;
-      btn.textContent = 'Create Student Account';
-    }
-  }
-
-  async function handleEmailSignIn(e) {
-    e.preventDefault();
-    document.getElementById('gateAlertBox').classList.add('hidden');
-    const idRaw = document.getElementById('siIdentifier').value.trim().toLowerCase().replace(/^@/, '');
-    const password = document.getElementById('siPassword').value;
-    const btn = document.getElementById('btnSiSubmit');
-    btn.disabled = true; btn.textContent = 'Signing In...';
-
-    try {
-      const allUsers = (await rtdbGet('users')) || {};
-      const user = Object.values(allUsers).find(u =>
-        (u.email || '').toLowerCase() === idRaw || (u.username || '').toLowerCase() === idRaw
-      );
-      if (!user) {
-        showGateAlert('No account found with that email or @username.');
-        btn.disabled = false; btn.textContent = 'Sign In to Portal';
+      const existingPhoneUid = await rtdbGet('phones/' + digits).catch(() => null);
+      if (existingPhoneUid) {
+        showGateAlert('This mobile number is already registered! Switch to Sign In tab.');
         return;
       }
-      if (user.authProvider === 'google' && !user.pwHash) {
-        showGateAlert('This account uses Google Sign-In. Click "Continue with Google" above.');
-        btn.disabled = false; btn.textContent = 'Sign In to Portal';
-        return;
-      }
-      const pwHash = await sha256Hex('hslc2027:' + (user.email || '').toLowerCase() + ':' + password);
-      if (pwHash !== user.pwHash) {
-        showGateAlert('Incorrect password. Please try again.');
-        btn.disabled = false; btn.textContent = 'Sign In to Portal';
-        return;
-      }
-      lsSet('hslc_session_uid', user.uid);
-      await rtdbPatch('users/' + user.uid, { lastActive: Date.now() }).catch(() => {});
-      enterAppWithProfile(user);
-      showToast('Welcome back, ' + user.fullName + '!');
-    } catch (err) {
-      showGateAlert('Sign-in failed: ' + (err.message || 'Check connection.'));
-      btn.disabled = false; btn.textContent = 'Sign In to Portal';
-    }
-  }
-
-  async function startGoogleSignIn() {
-    document.getElementById('gateAlertBox').classList.add('hidden');
-    if (!fbAuth) {
-      showGateAlert('Google Sign-In is unavailable offline. Use Email Sign-Up / Sign-In below.');
-      return;
-    }
-    const provider = new firebase.auth.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
-    try {
-      const res = await fbAuth.signInWithPopup(provider);
-      await handleGoogleUserObject(res.user);
-    } catch (err) {
-      if (err.code === 'auth/popup-blocked') {
-        try { await fbAuth.signInWithRedirect(provider); return; } catch (e2) { err = e2; }
-      }
-      if (err.code === 'auth/unauthorized-domain') {
-        showGateAlert('Google Sign-In needs your website domain added in Firebase Console → Authentication → Settings → Authorized domains. Meanwhile, you can instantly Create Account with Email below!');
-      } else if (err.code === 'auth/operation-not-allowed') {
-        showGateAlert('Enable Google provider in Firebase Console → Authentication → Sign-in method. Meanwhile, you can use Email Sign-Up below!');
-      } else {
-        showGateAlert(err.message || 'Google Sign-In cancelled. You can also use Email below.');
-      }
-    }
-  }
-
-  async function handleGoogleUserObject(gUser) {
-    if (!gUser) return;
-    const existing = await rtdbGet('users/' + gUser.uid);
-    if (existing && existing.username) {
-      lsSet('hslc_session_uid', gUser.uid);
-      await rtdbPatch('users/' + gUser.uid, { lastActive: Date.now(), photoURL: gUser.photoURL || existing.photoURL || '' }).catch(() => {});
-      enterAppWithProfile({ ...existing, photoURL: gUser.photoURL || existing.photoURL || '' });
-      showToast('Signed in as @' + existing.username);
+      state.pendingSignupData = { fullName, username, digits, phone: phoneE164 };
     } else {
-      state.pendingGoogleUser = gUser;
-      document.getElementById('onboardAvatar').src = gUser.photoURL || makeAvatarSvg(gUser.displayName);
-      document.getElementById('onboardEmailLabel').textContent = gUser.email || '';
-      document.getElementById('onboardFullName').value = gUser.displayName || '';
-      const sug = (gUser.displayName || gUser.email || 'student').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) + Math.floor(10 + Math.random() * 89);
-      document.getElementById('onboardUsername').value = sug;
-      document.getElementById('onboardingModal').classList.remove('hidden');
-      checkUsernameLive('onboardUsername', 'onboardUsernameMsg', 'btnSaveOnboarding');
+      state.pendingSignupData = null;
     }
+
+    if (!fbAuth) {
+      showGateAlert('Firebase Phone Auth SDK could not load. Please check your internet connection.');
+      return;
+    }
+
+    const btn = document.getElementById('btnSendOtp');
+    btn.disabled = true;
+    btn.textContent = 'Sending OTP...';
+
+    try {
+      const verifier = getRecaptchaVerifier();
+      const confirmation = await fbAuth.signInWithPhoneNumber(phoneE164, verifier);
+      state.confirmationResult = confirmation;
+      state.pendingPhoneE164 = phoneE164;
+
+      document.getElementById('formPhoneStep').classList.add('hidden');
+      document.getElementById('formOtpStep').classList.remove('hidden');
+      document.getElementById('otpTargetPhone').textContent = '+91 ' + digits.slice(0, 5) + ' ' + digits.slice(5);
+      document.getElementById('otpCodeInput').focus();
+      showGateSuccess('OTP sent successfully! Check your SMS messages.');
+      startResendTimer(30);
+    } catch (err) {
+      clearRecaptcha();
+      const code = err && err.code;
+      if (code === 'auth/operation-not-allowed') {
+        showGateAlert('Enable Phone Sign-In in Firebase Console → Authentication → Sign-in method → Phone.');
+      } else if (code === 'auth/billing-not-enabled') {
+        showGateAlert('Firebase SMS OTP requires enabling Billing (Blaze plan) or adding test phone numbers in Firebase Console → Authentication → Sign-in method → Phone → Phone numbers for testing.');
+      } else if (code === 'auth/unauthorized-domain') {
+        showGateAlert('Add your GitHub Pages domain in Firebase Console → Authentication → Settings → Authorized domains.');
+      } else if (code === 'auth/too-many-requests') {
+        showGateAlert('Too many OTP attempts. Please wait a few minutes and try again.');
+      } else if (code === 'auth/invalid-phone-number') {
+        showGateAlert('Invalid phone number format. Please enter a valid 10-digit mobile number.');
+      } else {
+        showGateAlert((err && err.message) || 'Failed to send OTP. Please try again.');
+      }
+      btn.disabled = false;
+      btn.textContent = state.authMode === 'signup' ? 'Send OTP & Register' : 'Send OTP to Sign In';
+    }
+  }
+
+  async function resendOtp() {
+    if (!state.pendingPhoneE164 || !fbAuth) return;
+    hideGateMessages();
+    const btn = document.getElementById('btnResendOtp');
+    btn.disabled = true;
+    btn.textContent = 'Resending...';
+    try {
+      clearRecaptcha();
+      const verifier = getRecaptchaVerifier();
+      state.confirmationResult = await fbAuth.signInWithPhoneNumber(state.pendingPhoneE164, verifier);
+      showGateSuccess('New OTP sent!');
+      startResendTimer(30);
+    } catch (err) {
+      clearRecaptcha();
+      showGateAlert((err && err.message) || 'Could not resend OTP.');
+      btn.disabled = false;
+      btn.textContent = 'Resend OTP';
+    }
+  }
+
+  async function handleVerifyOtp(e) {
+    e.preventDefault();
+    hideGateMessages();
+    const code = (document.getElementById('otpCodeInput').value || '').trim();
+    if (code.length !== 6) {
+      showGateAlert('Please enter the 6-digit OTP.');
+      return;
+    }
+    if (!state.confirmationResult) {
+      showGateAlert('Session expired. Please request a new OTP.');
+      resetToPhoneStep();
+      return;
+    }
+    const btn = document.getElementById('btnVerifyOtp');
+    btn.disabled = true;
+    btn.textContent = 'Verifying...';
+
+    try {
+      const cred = await state.confirmationResult.confirm(code);
+      const fbUser = cred.user;
+      const phone = fbUser.phoneNumber || state.pendingPhoneE164;
+      const digits = phone.replace(/^\+91/, '').replace(/[^0-9]/g, '');
+
+      // Check existing profile first
+      const existing = await rtdbGet('users/' + fbUser.uid);
+      if (existing && existing.username) {
+        await rtdbPatch('users/' + fbUser.uid, { lastActive: Date.now(), phone }).catch(() => {});
+        lsSet('hslc_session_uid', fbUser.uid);
+        clearRecaptcha();
+        enterAppWithProfile({ ...existing, phone });
+        showToast('Welcome back, ' + existing.fullName + '!');
+        return;
+      }
+
+      // If signed up with Name + Username right before OTP, save immediately!
+      if (state.pendingSignupData) {
+        const { fullName, username } = state.pendingSignupData;
+        const taken = await rtdbGet('usernames/' + username);
+        if (taken && taken !== fbUser.uid) {
+          state.pendingGoogleUser = fbUser;
+          openPhoneOnboarding(fbUser, phone);
+          return;
+        }
+        const profile = {
+          uid: fbUser.uid,
+          fullName,
+          username,
+          phone,
+          email: '',
+          photoURL: '',
+          authProvider: 'phone',
+          joinedAt: Date.now(),
+          lastActive: Date.now(),
+          status: 'active',
+          stats: { testsTaken: 0, bestPercent: 0 }
+        };
+        await rtdbPut('usernames/' + username, fbUser.uid);
+        if (digits) await rtdbPut('phones/' + digits, fbUser.uid);
+        await rtdbPut('users/' + fbUser.uid, profile);
+        lsSet('hslc_session_uid', fbUser.uid);
+        clearRecaptcha();
+        enterAppWithProfile(profile);
+        showToast('Account verified! Welcome, ' + fullName);
+        return;
+      }
+
+      // Signed in directly with phone & no profile yet -> ask Name + unique Username once
+      state.pendingGoogleUser = fbUser;
+      openPhoneOnboarding(fbUser, phone);
+    } catch (err) {
+      const codeErr = err && err.code;
+      if (codeErr === 'auth/invalid-verification-code') {
+        showGateAlert('Wrong OTP code. Please check the 6-digit SMS code and try again.');
+      } else if (codeErr === 'auth/code-expired') {
+        showGateAlert('OTP expired. Tap "Resend OTP" to get a fresh code.');
+      } else {
+        showGateAlert((err && err.message) || 'OTP verification failed.');
+      }
+      btn.disabled = false;
+      btn.textContent = 'Verify OTP & Continue';
+    }
+  }
+
+  function openPhoneOnboarding(fbUser, phone) {
+    document.getElementById('onboardAvatar').src = makeAvatarSvg('S');
+    document.getElementById('onboardEmailLabel').textContent = phone || fbUser.phoneNumber || '';
+    document.getElementById('onboardFullName').value = '';
+    document.getElementById('onboardUsername').value = '';
+    document.getElementById('onboardUsernameMsg').textContent = 'Choose a unique @username (3–20 chars).';
+    document.getElementById('btnSaveOnboarding').disabled = true;
+    document.getElementById('onboardingModal').classList.remove('hidden');
   }
 
   async function saveGoogleOnboarding(e) {
     e.preventDefault();
-    const gUser = state.pendingGoogleUser;
-    if (!gUser || !state.usernameOk) return;
+    const fbUser = state.pendingGoogleUser;
+    if (!fbUser || !state.usernameOk) return;
     const fullName = document.getElementById('onboardFullName').value.trim();
     const username = document.getElementById('onboardUsername').value.trim().toLowerCase();
+    const phone = fbUser.phoneNumber || state.pendingPhoneE164 || '';
+    const digits = phone.replace(/^\+91/, '').replace(/[^0-9]/g, '');
     const btn = document.getElementById('btnSaveOnboarding');
     btn.disabled = true; btn.textContent = 'Saving...';
 
     try {
       const taken = await rtdbGet('usernames/' + username);
-      if (taken && taken !== gUser.uid) {
+      if (taken && taken !== fbUser.uid) {
         showToast('Username just got taken! Pick another.');
         checkUsernameLive('onboardUsername', 'onboardUsernameMsg', 'btnSaveOnboarding');
         btn.textContent = 'Complete Registration';
         return;
       }
       const profile = {
-        uid: gUser.uid,
+        uid: fbUser.uid,
         fullName,
         username,
-        email: gUser.email || '',
-        photoURL: gUser.photoURL || '',
-        authProvider: 'google',
+        phone,
+        email: '',
+        photoURL: '',
+        authProvider: 'phone',
         joinedAt: Date.now(),
         lastActive: Date.now(),
         status: 'active',
         stats: { testsTaken: 0, bestPercent: 0 }
       };
-      await rtdbPut('usernames/' + username, gUser.uid);
-      await rtdbPut('users/' + gUser.uid, profile);
-      lsSet('hslc_session_uid', gUser.uid);
+      await rtdbPut('usernames/' + username, fbUser.uid);
+      if (digits) await rtdbPut('phones/' + digits, fbUser.uid);
+      await rtdbPut('users/' + fbUser.uid, profile);
+      lsSet('hslc_session_uid', fbUser.uid);
+      clearRecaptcha();
       document.getElementById('onboardingModal').classList.add('hidden');
       enterAppWithProfile(profile);
       showToast('Welcome, ' + fullName + ' (@' + username + ')!');
@@ -1282,6 +1402,7 @@
     const p = state.userProfile;
     if (!p) return;
     const avatar = p.photoURL || makeAvatarSvg(p.fullName);
+    const contact = p.phone || p.email || '';
     document.getElementById('hdrAvatar').src = avatar;
     document.getElementById('hdrUsername').textContent = '@' + p.username;
     document.getElementById('homeWelcomeLine').textContent = `Welcome, ${p.fullName} (@${p.username})`;
@@ -1289,16 +1410,10 @@
     document.getElementById('moreAvatar').src = avatar;
     document.getElementById('moreFullName').textContent = p.fullName;
     document.getElementById('moreUsername').textContent = '@' + p.username;
-    document.getElementById('moreEmail').textContent = p.email || '';
+    document.getElementById('moreEmail').textContent = contact;
 
-    // Banned check
-    if (p.status === 'banned') {
-      document.getElementById('bannedOverlay').classList.remove('hidden');
-    } else {
-      document.getElementById('bannedOverlay').classList.add('hidden');
-    }
+    document.getElementById('bannedOverlay').classList.toggle('hidden', p.status !== 'banned');
 
-    // Personal admin message
     const pm = p.personalMessage;
     if (pm && pm.text && pm.unread) {
       document.getElementById('personalMsgBanner').classList.remove('hidden');
@@ -1319,6 +1434,7 @@
     if (fbAuth) { try { await fbAuth.signOut(); } catch {} }
     document.getElementById('appShell').classList.add('hidden');
     document.getElementById('bannedOverlay').classList.add('hidden');
+    resetToPhoneStep();
     document.getElementById('authGateScreen').classList.remove('hidden');
     showToast('Signed out');
   }
@@ -1329,7 +1445,7 @@
     document.getElementById('profAvatar').src = p.photoURL || makeAvatarSvg(p.fullName);
     document.getElementById('profName').textContent = p.fullName;
     document.getElementById('profHandle').textContent = '@' + p.username;
-    document.getElementById('profEmail').textContent = p.email || '';
+    document.getElementById('profEmail').textContent = p.phone || p.email || '';
     const count = state.myResults.length;
     const best = count ? Math.max(...state.myResults.map(r => r.percent || 0)) : 0;
     document.getElementById('profTestsCount').textContent = count;
@@ -2067,7 +2183,7 @@
     document.getElementById('resSubjectTitle').textContent = state.quizSubject + ' Mock Test';
     document.getElementById('resStudentName').textContent = p.fullName;
     document.getElementById('resStudentHandle').textContent = '@' + p.username;
-    document.getElementById('resStudentEmail').textContent = p.email || '';
+    document.getElementById('resStudentEmail').textContent = p.phone || p.email || '';
     document.getElementById('resStudentAvatar').src = p.photoURL || makeAvatarSvg(p.fullName);
     document.getElementById('resDateStamp').textContent = fmtDateShort(now);
     document.getElementById('resPercent').textContent = percent + '%';
@@ -2082,7 +2198,7 @@
 
     try {
       await rtdbPost('results', {
-        uid: p.uid, fullName: p.fullName, username: p.username, email: p.email || '',
+        uid: p.uid, fullName: p.fullName, username: p.username, phone: p.phone || '', email: p.email || '',
         photoURL: p.photoURL || '', subject: state.quizSubject, score: correct, total, percent, elapsedSec, date: now
       });
       const newBest = Math.max(percent, (p.stats && p.stats.bestPercent) || 0);
@@ -2150,16 +2266,7 @@
     state.bookmarks = lsGet('hslc_bookmarks', []);
     initYouTubeGestures();
 
-    // Handle Google redirect result if coming back from mobile redirect
-    if (fbAuth) {
-      try {
-        const redir = await fbAuth.getRedirectResult();
-        if (redir && redir.user) {
-          await handleGoogleUserObject(redir.user);
-          return;
-        }
-      } catch {}
-    }
+    setAuthGateMode('signup');
 
     // Check saved session
     const savedUid = lsGet('hslc_session_uid', null);
