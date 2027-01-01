@@ -1,0 +1,10 @@
+{
+  "name": "HSLC Learning Hub \u2014 ASSEB 2027",
+  "short_name": "HSLC Hub",
+  "description": "ASSEB Class 10 (HSLC 2027) Video Lectures, Notes, eBooks & Daily Mock Tests by Sabiha Farhin Laskar.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0B1120",
+  "theme_color": "#4F46E5",
+  "orientation": "portrait-primary"
+}
