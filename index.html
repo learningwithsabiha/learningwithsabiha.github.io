@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>HSLC Learning Hub | ASSEB HSLC 2027 — English &amp; Social Science</title>
-  <meta name="description" content="HSLC Learning Hub by Sabiha Farhin Laskar. ASSEB Class 10 (HSLC 2027) video lectures, chapter-wise notes, eBooks, PYQs, and daily MCQ mock tests." />
+  <meta name="description" content="HSLC Learning Hub by Sabiha Farhin Laskar. ASSEB Class 10 (HSLC 2027) video lectures, eBooks, PDFs, and MCQ mock tests." />
   <link rel="manifest" href="manifest.json" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -58,113 +58,122 @@
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
 
-    /* Fast GPU-only Android Tab Transitions (Zero Lag) */
-    .tab-view {
-      display: none;
-    }
+    /* Fast 60fps Android Tab Transitions */
+    .tab-view { display: none; }
     .tab-view.active {
       display: block;
-      animation: tabFadeIn 0.2s ease-out;
+      animation: tabFadeIn 0.18s ease-out;
     }
     @keyframes tabFadeIn {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Snappy Native Tap Feedback (Pure CSS, Zero DOM Overhead) */
     .pressable {
-      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
-    .pressable:active {
-      transform: scale(0.975);
-    }
+    .pressable:active { transform: scale(0.975); }
 
-    /* Subtle Hero Gradient (Static GPU Layer — Zero Repaint Lag) */
     .hero-bg {
       background: linear-gradient(135deg, #1E1B4B 0%, #3730A3 48%, #4F46E5 100%);
     }
 
-    /* Hide scrollbars cleanly */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Clamp helpers for reliable text truncation on every Android WebView */
-    .clamp-1 {
-      display: -webkit-box;
-      -webkit-line-clamp: 1;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .clamp-2 {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
+    .clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+    .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-    /* Fast Modal Overlay (No heavy backdrop-blur) */
-    .app-modal {
-      display: none;
-    }
+    .app-modal { display: none; }
     .app-modal.open {
       display: flex;
-      animation: modalFade 0.18s ease-out;
+      animation: modalFade 0.16s ease-out;
     }
-    @keyframes modalFade {
-      from { opacity: 0; }
-      to { opacity: 1; }
+    @keyframes modalFade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ==================== EXACT YOUTUBE-STYLE VIDEO PLAYER (NO LOGO) ==================== */
+    .yt-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .yt-shell:fullscreen,
+    .yt-shell:-webkit-full-screen {
+      width: 100vw !important;
+      height: 100vh !important;
+      aspect-ratio: auto !important;
+    }
+    .yt-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 62%, rgba(0,0,0,0.78) 100%);
+      opacity: 1;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+    .yt-overlay.yt-hidden {
+      opacity: 0;
+    }
+    .yt-overlay .yt-interactive {
+      pointer-events: auto;
+    }
+    .yt-overlay.yt-hidden .yt-interactive {
+      pointer-events: none;
     }
 
-    /* Clean Non-Glitchy Range Slider for Video Scrubber */
-    input[type="range"].video-range {
+    /* YouTube Red Progress Scrubber */
+    input[type="range"].yt-scrubber {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 28px;
+      height: 20px;
       background: transparent;
       cursor: pointer;
       touch-action: none;
+      margin: 0;
     }
-    input[type="range"].video-range::-webkit-slider-runnable-track {
-      height: 5px;
+    input[type="range"].yt-scrubber::-webkit-slider-runnable-track {
+      height: 4px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.28);
+      background: linear-gradient(to right, #FF0000 0%, #FF0000 var(--yt-pct, 0%), rgba(255,255,255,0.3) var(--yt-pct, 0%), rgba(255,255,255,0.3) 100%);
     }
-    input[type="range"].video-range::-webkit-slider-thumb {
+    input[type="range"].yt-scrubber::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 15px;
-      height: 15px;
+      width: 13px;
+      height: 13px;
       border-radius: 999px;
-      background: #FBBF24;
-      margin-top: -5px;
-      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.3);
+      background: #FF0000;
+      margin-top: -4.5px;
+      box-shadow: 0 0 0 2px rgba(255, 0, 0, 0.35);
     }
-    input[type="range"].video-range::-moz-range-track {
-      height: 5px;
+    input[type="range"].yt-scrubber::-moz-range-track {
+      height: 4px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.3);
     }
-    input[type="range"].video-range::-moz-range-thumb {
-      width: 15px;
-      height: 15px;
+    input[type="range"].yt-scrubber::-moz-range-progress {
+      height: 4px;
+      border-radius: 999px;
+      background: #FF0000;
+    }
+    input[type="range"].yt-scrubber::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
       border-radius: 999px;
       border: 0;
-      background: #FBBF24;
+      background: #FF0000;
     }
 
-    /* Video Player Fullscreen Support */
-    #playerFrameBox:fullscreen,
-    #playerFrameBox:-webkit-full-screen {
-      width: 100vw !important;
-      height: 100vh !important;
-      background: #000 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      justify-content: center !important;
-    }
-
-    /* Protected Developer Photo Anti-Copy / Anti-Print */
+    /* Protected Developer Photo Viewer (Clean — No Watermark) */
     .protected-surface {
       user-select: none !important;
       -webkit-user-select: none !important;
@@ -182,28 +191,19 @@
     }
 
     /* Bottom Nav Active Pill */
-    .bnav-btn.active {
-      color: #4F46E5;
-    }
-    .dark .bnav-btn.active {
-      color: #818CF8;
-    }
-    .bnav-btn.active .bnav-pill {
-      background-color: rgba(79, 70, 229, 0.14);
-    }
-    .dark .bnav-btn.active .bnav-pill {
-      background-color: rgba(129, 140, 248, 0.2);
-    }
+    .bnav-btn.active { color: #4F46E5; }
+    .dark .bnav-btn.active { color: #818CF8; }
+    .bnav-btn.active .bnav-pill { background-color: rgba(79, 70, 229, 0.14); }
+    .dark .bnav-btn.active .bnav-pill { background-color: rgba(129, 140, 248, 0.2); }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-[#0B1120] dark:text-slate-100 antialiased pb-24 lg:pb-0">
 
-  <!-- ==================== STICKY TOP HEADER (ZERO BLUR, 60FPS) ==================== -->
-  <header class="sticky top-0 z-40 bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800 shadow-xs" style="padding-top: var(--safe-top);">
+  <!-- ==================== STICKY TOP HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800" style="padding-top: var(--safe-top);">
     <div class="max-w-6xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
-      <!-- Brand -->
       <button type="button" onclick="navigateTo('home')" class="pressable flex items-center gap-2 text-left min-w-0 shrink">
-        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 10v6M2 10l10-5 10 5-10 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
         </div>
         <div class="min-w-0 leading-tight">
@@ -212,17 +212,17 @@
         </div>
       </button>
 
-      <!-- Desktop Navigation Pills -->
+      <!-- Desktop Nav Pills -->
       <nav class="hidden lg:flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl shrink-0" aria-label="Primary navigation">
-        <button type="button" data-nav="home" onclick="navigateTo('home')" class="dnav-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors">Home</button>
-        <button type="button" data-nav="subjects" onclick="navigateTo('subjects')" class="dnav-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors">Subjects</button>
-        <button type="button" data-nav="videos" onclick="navigateTo('videos')" class="dnav-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors">Lectures</button>
-        <button type="button" data-nav="ebooks" onclick="navigateTo('ebooks')" class="dnav-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors">eBooks</button>
-        <button type="button" data-nav="mock-tests" onclick="navigateTo('mock-tests')" class="dnav-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors">Mock Test</button>
-        <button type="button" data-nav="about" onclick="navigateTo('about')" class="dnav-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors">Educator</button>
+        <button type="button" data-nav="home" onclick="navigateTo('home')" class="dnav-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Home</button>
+        <button type="button" data-nav="subjects" onclick="navigateTo('subjects')" class="dnav-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Subjects</button>
+        <button type="button" data-nav="videos" onclick="navigateTo('videos')" class="dnav-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Lectures</button>
+        <button type="button" data-nav="ebooks" onclick="navigateTo('ebooks')" class="dnav-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">eBooks</button>
+        <button type="button" data-nav="mock-tests" onclick="navigateTo('mock-tests')" class="dnav-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Mock Test</button>
+        <button type="button" data-nav="about" onclick="navigateTo('about')" class="dnav-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">Educator</button>
       </nav>
 
-      <!-- Right Action Buttons -->
+      <!-- Right Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button type="button" onclick="navigateTo('mock-tests')" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold" title="Study Streak">
           <svg class="w-3.5 h-3.5 text-amber-500 fill-amber-500" viewBox="0 0 24 24"><path d="M12 2c.5 3.5-2 5.5-2 8.5a4 4 0 0 0 8 0c0-2-1-4-2-5.5 2.5 1 5 4 5 8a9 9 0 1 1-18 0c0-4.5 3.5-8 9-11z"/></svg>
@@ -234,12 +234,12 @@
         </button>
 
         <button type="button" onclick="toggleTheme()" aria-label="Toggle Dark Mode" class="pressable w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center">
-          <svg id="iconMoon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          <svg id="iconSun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
         </button>
 
-        <button type="button" onclick="navigateTo('mock-tests')" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold whitespace-nowrap">
-          Daily MCQ
+        <button type="button" onclick="navigateTo('mock-tests')" class="hidden md:inline-flex items-center px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold whitespace-nowrap">
+          Mock Test
         </button>
       </div>
     </div>
@@ -250,30 +250,29 @@
 
     <!-- ==================== TAB 1: HOME ==================== -->
     <section id="tab-home" class="tab-view active space-y-5 sm:space-y-6">
-      <!-- PW / Next Toppers Style Batch Hero Card -->
       <div class="hero-bg rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-white shadow-lg">
         <div class="grid lg:grid-cols-12 gap-5 items-center">
           <div class="lg:col-span-7 space-y-3 min-w-0">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold tracking-wide">
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span>ASSEB CLASS 10 • HSLC 2027 BATCH</span>
+              <span>ASSEB CLASS 10 • HSLC 2027</span>
             </div>
 
             <h1 class="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl leading-tight break-words">
-              Crack <span class="text-amber-300">HSLC 2027</span> with Smart Lectures, Notes &amp; Tests
+              Prepare for <span class="text-amber-300">HSLC 2027</span> with Smart Lectures, eBooks &amp; Tests
             </h1>
 
             <p class="text-indigo-100 text-xs sm:text-sm leading-relaxed max-w-xl">
-              Prepared for Assam Class 10 students by <strong class="text-white">Sabiha Farhin Laskar</strong>. Watch smooth lectures, revise crisp notes, read eBooks, and practice exam-pattern MCQs.
+              Official learning platform for Assam Class 10 students by <strong class="text-white">Sabiha Farhin Laskar</strong>. All lectures, PDFs, eBooks, and Mock Tests sync live directly from our cloud library.
             </p>
 
             <div class="flex flex-wrap gap-2 pt-1">
-              <button type="button" onclick="navigateTo('videos')" class="pressable inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-slate-900 font-bold text-xs sm:text-sm shadow-sm">
+              <button type="button" onclick="navigateTo('videos')" class="pressable inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-slate-900 font-bold text-xs sm:text-sm">
                 <svg class="w-4 h-4 text-brand-600 fill-brand-600" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                Start Watching
+                Watch Lectures
               </button>
-              <button type="button" onclick="navigateTo('mock-tests')" class="pressable inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-sm">
-                Daily Mock Test
+              <button type="button" onclick="navigateTo('mock-tests')" class="pressable inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm">
+                Mock Tests
               </button>
               <a href="https://wa.me/916000622706" target="_blank" rel="noopener noreferrer" class="pressable inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/15 text-white font-semibold text-xs sm:text-sm">
                 Ask Doubt
@@ -281,11 +280,11 @@
             </div>
           </div>
 
-          <!-- Live Stats Panel -->
+          <!-- Live Cloud Stats -->
           <div class="lg:col-span-5">
             <div class="rounded-2xl bg-black/20 border border-white/15 p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-200">Live Study Library</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-200">Live Cloud Library</span>
                 <span id="cloudSyncBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-400/20 text-emerald-200">Syncing...</span>
               </div>
               <div class="grid grid-cols-3 gap-2 text-center">
@@ -303,38 +302,38 @@
                 </div>
               </div>
               <div class="flex items-center justify-between pt-2 border-t border-white/10 text-xs gap-2">
-                <span class="text-indigo-100 truncate">Mentor: <strong class="text-white">Sabiha Farhin Laskar</strong></span>
-                <button type="button" onclick="navigateTo('about')" class="text-amber-300 font-bold shrink-0 hover:underline">Profile →</button>
+                <span class="text-indigo-100 truncate">Educator: <strong class="text-white">Sabiha Farhin Laskar</strong></span>
+                <button type="button" onclick="navigateTo('about')" class="text-amber-300 font-bold shrink-0 hover:underline">Contact →</button>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Quick Study Hub (6 Tiles — Clean 3x2 on Android, 6x1 on Desktop) -->
+      <!-- Quick Study Hub (6 Tiles) -->
       <div>
         <div class="flex items-center justify-between mb-3">
           <h2 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">Quick Study Hub</h2>
           <span class="text-xs text-slate-500 dark:text-slate-400">Tap to open</span>
         </div>
         <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
-          <button type="button" onclick="navigateTo('videos')" class="pressable rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-center shadow-xs">
+          <button type="button" onclick="navigateTo('videos')" class="pressable rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-center">
             <div class="w-10 h-10 mx-auto rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-1.5">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg>
             </div>
             <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">Lectures</div>
-            <div class="text-[10px] text-slate-500 truncate">HD Player</div>
+            <div class="text-[10px] text-slate-500 truncate">Videos</div>
           </button>
 
-          <button type="button" onclick="openSubjectQuick('English')" class="pressable rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-center shadow-xs">
+          <button type="button" onclick="openSubjectQuick('English')" class="pressable rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-center">
             <div class="w-10 h-10 mx-auto rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center mb-1.5">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
             </div>
             <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">English</div>
-            <div class="text-[10px] text-slate-500 truncate">Notes &amp; PYQ</div>
+            <div class="text-[10px] text-slate-500 truncate">Class 10</div>
           </button>
 
-          <button type="button" onclick="openSubjectQuick('Social Science')" class="pressable rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-center shadow-xs">
+          <button type="button" onclick="openSubjectQuick('Social Science')" class="pressable rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-center">
             <div class="w-10 h-10 mx-auto rounded-xl bg-violet-50 dark:bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center mb-1.5">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
             </div>
@@ -342,23 +341,23 @@
             <div class="text-[10px] text-slate-500 truncate">Hist • Geo</div>
           </button>
 
-          <button type="button" onclick="navigateTo('ebooks')" class="pressable rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-center shadow-xs">
+          <button type="button" onclick="navigateTo('ebooks')" class="pressable rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-center">
             <div class="w-10 h-10 mx-auto rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-1.5">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
             </div>
             <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">eBooks</div>
-            <div class="text-[10px] text-slate-500 truncate">ASSEB PDFs</div>
+            <div class="text-[10px] text-slate-500 truncate">PDF Reader</div>
           </button>
 
-          <button type="button" onclick="navigateTo('mock-tests')" class="pressable rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-center shadow-xs">
+          <button type="button" onclick="navigateTo('mock-tests')" class="pressable rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-center">
             <div class="w-10 h-10 mx-auto rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-1.5">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 11l3 3L22 4"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             </div>
             <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">Mock Test</div>
-            <div class="text-[10px] text-slate-500 truncate">Daily MCQ</div>
+            <div class="text-[10px] text-slate-500 truncate">MCQs</div>
           </button>
 
-          <button type="button" onclick="navigateTo('about')" class="pressable rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-center shadow-xs">
+          <button type="button" onclick="navigateTo('about')" class="pressable rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-center">
             <div class="w-10 h-10 mx-auto rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-1.5">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             </div>
@@ -368,18 +367,18 @@
         </div>
       </div>
 
-      <!-- Progress + Saved + Daily Board Tip -->
-      <div class="grid sm:grid-cols-3 gap-3">
+      <!-- Progress Strip -->
+      <div class="grid sm:grid-cols-2 gap-3">
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 flex items-center gap-3.5">
           <div class="relative w-12 h-12 shrink-0">
             <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
               <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" class="text-slate-100 dark:text-slate-800" stroke-width="4.5"></circle>
-              <circle id="mcqProgressRing" cx="24" cy="24" r="19" fill="none" stroke="#4F46E5" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="119.4" style="transition: stroke-dashoffset 0.5s ease;"></circle>
+              <circle id="mcqProgressRing" cx="24" cy="24" r="19" fill="none" stroke="#4F46E5" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="119.4" style="transition: stroke-dashoffset 0.45s ease;"></circle>
             </svg>
             <div id="statBestPct" class="absolute inset-0 flex items-center justify-center text-[11px] font-extrabold text-brand-600 dark:text-brand-400">0%</div>
           </div>
           <div class="min-w-0">
-            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Best MCQ Score</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Best Mock Test Score</div>
             <div id="statBestScore" class="font-display font-extrabold text-base text-slate-900 dark:text-white truncate">Not attempted</div>
           </div>
         </div>
@@ -394,22 +393,14 @@
             <button type="button" onclick="openSavedOnly()" class="text-[11px] font-bold text-brand-600 dark:text-brand-400 hover:underline">View saved →</button>
           </div>
         </div>
-
-        <div class="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 p-4">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Daily Board Tip</span>
-            <button type="button" onclick="nextStudyTip()" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:underline">Next</button>
-          </div>
-          <p id="dailyTipText" class="text-xs text-slate-700 dark:text-slate-200 mt-1.5 leading-relaxed"></p>
-        </div>
       </div>
 
-      <!-- Latest Video Lectures -->
+      <!-- Latest Published Lectures -->
       <div>
         <div class="flex items-center justify-between mb-3 gap-2">
           <div class="min-w-0">
             <h2 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">Latest Video Lectures</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Tap any lecture to watch smoothly</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Published live by Sabiha Farhin Laskar</p>
           </div>
           <button type="button" onclick="navigateTo('videos')" class="text-xs font-bold text-brand-600 dark:text-brand-400 shrink-0 hover:underline">All Lectures →</button>
         </div>
@@ -422,7 +413,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white">Subjects &amp; Study Material</h1>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Chapter-wise notes, PYQs &amp; practice sheets for HSLC 2027</p>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Browse all published Lectures &amp; eBooks by subject</p>
         </div>
         <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800 self-start">
           <button type="button" data-subj="All" onclick="setSubjectFilter('All')" class="subj-seg-btn px-3 py-1.5 rounded-lg text-xs font-bold">All</button>
@@ -432,7 +423,7 @@
       </div>
 
       <div class="flex flex-col sm:flex-row gap-2.5">
-        <input id="subjectSearchInput" type="text" oninput="renderSubjects()" placeholder="Search chapters, Lencho, Maniram Dewan, PYQs..." class="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        <input id="subjectSearchInput" type="text" oninput="renderSubjects()" placeholder="Search published lectures or eBooks..." class="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
         <button type="button" id="savedOnlyBtn" onclick="toggleSavedOnly()" class="pressable px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 shrink-0">
           Saved Only
         </button>
@@ -440,10 +431,8 @@
 
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
         <button type="button" data-cat="All" onclick="setCategoryFilter('All')" class="cat-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold">All</button>
-        <button type="button" data-cat="Notes" onclick="setCategoryFilter('Notes')" class="cat-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold">Notes</button>
-        <button type="button" data-cat="Videos" onclick="setCategoryFilter('Videos')" class="cat-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold">Videos</button>
-        <button type="button" data-cat="PYQs" onclick="setCategoryFilter('PYQs')" class="cat-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold">PYQs</button>
-        <button type="button" data-cat="Practice" onclick="setCategoryFilter('Practice')" class="cat-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold">Practice</button>
+        <button type="button" data-cat="Videos" onclick="setCategoryFilter('Videos')" class="cat-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold">Lectures</button>
+        <button type="button" data-cat="eBooks" onclick="setCategoryFilter('eBooks')" class="cat-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold">eBooks &amp; PDFs</button>
       </div>
 
       <div id="subjectsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
@@ -454,7 +443,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white">Video Lectures</h1>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Smooth Android video player with speed &amp; fullscreen</p>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Clean, smooth distraction-free lecture player</p>
         </div>
         <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800 self-start">
           <button type="button" data-vsubj="All" onclick="setVideoFilter('All')" class="vid-seg-btn px-3 py-1.5 rounded-lg text-xs font-bold">All</button>
@@ -466,12 +455,12 @@
       <div id="videosGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
     </section>
 
-    <!-- ==================== TAB 4: EBOOKS ==================== -->
+    <!-- ==================== TAB 4: EBOOKS & PDFS ==================== -->
     <section id="tab-ebooks" class="tab-view space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white">ASSEB 2027 eBooks</h1>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Revision guides &amp; PDFs by Sabiha Farhin Laskar</p>
+          <h1 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white">ASSEB 2027 eBooks &amp; PDFs</h1>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Tap any eBook to read smoothly in the built-in PDF Viewer</p>
         </div>
         <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800 self-start">
           <button type="button" data-esubj="All" onclick="setEbookFilter('All')" class="ebook-seg-btn px-3 py-1.5 rounded-lg text-xs font-bold">All</button>
@@ -483,12 +472,12 @@
       <div id="ebooksGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
     </section>
 
-    <!-- ==================== TAB 5: MOCK TEST ==================== -->
+    <!-- ==================== TAB 5: MOCK TEST (100% DATABASE-DRIVEN) ==================== -->
     <section id="tab-mock-tests" class="tab-view space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white">HSLC 2027 Mock Test</h1>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Board-pattern MCQs with instant explanations</p>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Live board-pattern MCQs published by your educator</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800">
@@ -505,8 +494,7 @@
 
     <!-- ==================== TAB 6: EDUCATOR, CONTACT & DEVELOPER ==================== -->
     <section id="tab-about" class="tab-view space-y-5">
-      <!-- Educator Card -->
-      <div class="rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
+      <div class="rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
         <div class="h-20 sm:h-24 hero-bg relative">
           <span class="absolute right-4 top-3 px-2.5 py-1 rounded-full bg-white/15 text-white text-[10px] font-bold">Founder &amp; Educator</span>
         </div>
@@ -527,10 +515,9 @@
           </div>
 
           <p class="mt-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            Helping Assam Class 10 (HSLC 2027) students master English and Social Science with clear concept lectures, exam-oriented notes, Assam History &amp; Geography guides, and regular MCQ mock tests.
+            Helping Assam Class 10 (HSLC 2027) students master English and Social Science with clear concept lectures, exam-oriented notes, PDFs, and MCQ mock tests.
           </p>
 
-          <!-- Educator Clickable Contact Links -->
           <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mt-4">
             <a href="tel:+916000622706" class="pressable flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 min-w-0">
               <span class="w-9 h-9 rounded-lg bg-brand-100 dark:bg-brand-500/20 text-brand-600 dark:text-brand-300 flex items-center justify-center shrink-0">
@@ -575,18 +562,18 @@
         </div>
       </div>
 
-      <!-- Inquiry Form + Developer Credit Card -->
+      <!-- Inquiry Form + Developer Credit -->
       <div class="grid lg:grid-cols-12 gap-4">
         <div class="lg:col-span-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6">
           <h2 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">Send a Study Doubt or Inquiry</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-4">Ask about any English or Social Science chapter.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-4">Ask about any English or Social Science topic.</p>
           <form id="inquiryForm" onsubmit="handleInquirySubmit(event)" class="space-y-3">
             <div class="grid sm:grid-cols-2 gap-3">
               <input id="inqName" type="text" required placeholder="Your full name" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
               <select id="inqSubject" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                 <option value="English">English (HSLC 2027)</option>
                 <option value="Social Science">Social Science (HSLC 2027)</option>
-                <option value="eBooks & Notes">eBooks &amp; Notes</option>
+                <option value="eBooks & PDFs">eBooks &amp; PDFs</option>
               </select>
             </div>
             <textarea id="inqMessage" rows="3" required placeholder="Write your chapter or doubt..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
@@ -597,16 +584,15 @@
           </form>
         </div>
 
-        <!-- App Info & Developer Credit (Balanced Avatar + Protected Click + Email) -->
         <div class="lg:col-span-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 flex flex-col justify-between gap-4">
           <div class="space-y-4">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold uppercase tracking-wider text-slate-400">App Info &amp; Credits</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-300 text-[11px] font-bold">v3.0 Fast Android</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-300 text-[11px] font-bold">v4.0 Apex</span>
             </div>
 
             <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-3.5 flex items-center gap-3.5">
-              <button type="button" onclick="openProtectedPhotoModal()" class="pressable relative shrink-0 focus:outline-none" title="Tap to view protected photo" aria-label="Open Saidul Laskar protected photo">
+              <button type="button" onclick="openProtectedPhotoModal()" class="pressable relative shrink-0 focus:outline-none" title="Tap to view photo" aria-label="View Saidul Laskar photo">
                 <div class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full p-0.5 bg-gradient-to-tr from-brand-500 to-amber-400 shadow-sm">
                   <img id="devAvatarMain" src="profile.jpg" alt="Saidul Laskar" class="w-full h-full rounded-full object-cover object-top bg-slate-200 dark:bg-slate-700 protected-surface" onerror="this.style.display='none'; document.getElementById('devAvatarFallback').style.display='flex';" />
                   <div id="devAvatarFallback" style="display:none;" class="w-full h-full rounded-full bg-brand-600 text-white font-display font-extrabold text-lg items-center justify-center">SL</div>
@@ -620,14 +606,14 @@
                 <div class="text-[10px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">Platform Developer</div>
                 <div class="font-display font-extrabold text-sm sm:text-base text-slate-900 dark:text-white leading-snug">Developed by Saidul Laskar</div>
                 <a href="mailto:Kl733993@gmail.com" class="inline-block mt-1 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-600 break-all">Kl733993@gmail.com</a>
-                <button type="button" onclick="openProtectedPhotoModal()" class="block mt-1 text-[11px] font-semibold text-brand-600 dark:text-brand-400 hover:underline">Tap photo to view (Protected)</button>
+                <button type="button" onclick="openProtectedPhotoModal()" class="block mt-1 text-[11px] font-semibold text-brand-600 dark:text-brand-400 hover:underline">Tap photo to view</button>
               </div>
             </div>
 
             <div class="text-xs text-slate-500 dark:text-slate-400 space-y-1.5">
-              <div>• Fast 60fps Android-first EdTech Web App</div>
-              <div>• Hardware Back Button history navigation</div>
-              <div>• Live Firebase sync for Lectures, eBooks &amp; MCQs</div>
+              <div>• 100% Live Cloud Content (Zero dummy data)</div>
+              <div>• Smooth YouTube-style player &amp; PDF Viewer</div>
+              <div>• Android hardware Back Button navigation</div>
             </div>
           </div>
 
@@ -655,7 +641,7 @@
       </div>
 
       <div class="flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-        <button type="button" onclick="openProtectedPhotoModal()" class="w-9 h-9 rounded-full overflow-hidden ring-2 ring-brand-500/50 shrink-0" title="View protected photo">
+        <button type="button" onclick="openProtectedPhotoModal()" class="w-9 h-9 rounded-full overflow-hidden ring-2 ring-brand-500/50 shrink-0" title="View photo">
           <img src="profile.jpg" alt="Saidul Laskar" class="w-full h-full object-cover object-top protected-surface" onerror="this.parentElement.innerHTML='<span class=\'w-full h-full flex items-center justify-center bg-brand-600 text-white text-xs font-bold\'>SL</span>'" />
         </button>
         <div class="leading-tight">
@@ -666,7 +652,7 @@
     </div>
   </footer>
 
-  <!-- ==================== ANDROID FIXED BOTTOM NAVIGATION BAR ==================== -->
+  <!-- ==================== ANDROID BOTTOM NAVIGATION ==================== -->
   <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white dark:bg-[#0F172A] border-t border-slate-200 dark:border-slate-800" style="padding-bottom: var(--safe-bottom);" aria-label="Mobile navigation">
     <div class="grid grid-cols-5 max-w-lg mx-auto px-1 py-1.5">
       <button type="button" data-bnav="home" onclick="navigateTo('home')" class="bnav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-slate-500 dark:text-slate-400">
@@ -706,10 +692,9 @@
     </div>
   </nav>
 
-  <!-- ==================== SMOOTH ZERO-GLITCH VIDEO PLAYER MODAL ==================== -->
-  <div id="videoModal" class="app-modal fixed inset-0 z-50 bg-black/80 items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="playerModalTitle">
+  <!-- ==================== EXACT YOUTUBE-STYLE VIDEO PLAYER MODAL (NO LOGO, NO +10/-10) ==================== -->
+  <div id="videoModal" class="app-modal fixed inset-0 z-50 bg-black/85 items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="playerModalTitle">
     <div class="w-full max-w-4xl bg-white dark:bg-slate-900 sm:rounded-2xl rounded-t-2xl overflow-hidden shadow-2xl max-h-[95vh] flex flex-col">
-      <!-- Modal Top Bar -->
       <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800 shrink-0 gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <span id="playerSubjectBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-100 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300 shrink-0">Subject</span>
@@ -720,60 +705,62 @@
         </button>
       </div>
 
-      <!-- Scrollable Player Content -->
       <div class="overflow-y-auto flex-1">
-        <!-- Player Stage -->
-        <div id="playerFrameBox" class="bg-black w-full">
-          <!-- 16:9 Media Viewport -->
-          <div class="relative w-full aspect-video bg-black overflow-hidden">
-            <video id="cinemaVideoEl" onclick="toggleMp4Play()" class="w-full h-full object-contain bg-black hidden cursor-pointer" playsinline webkit-playsinline preload="metadata" controlslist="nodownload"></video>
+        <!-- Exact YouTube-Style 16:9 Player Shell -->
+        <div id="ytShell" class="yt-shell">
+          <!-- HTML5 MP4 Video -->
+          <video id="cinemaVideoEl" onclick="handleVideoTap()" class="w-full h-full object-contain bg-black hidden cursor-pointer" playsinline webkit-playsinline preload="metadata" controlslist="nodownload"></video>
 
-            <div id="cinemaIframeWrap" class="w-full h-full relative hidden">
-              <iframe id="cinemaIframe" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"></iframe>
-              <div class="absolute bottom-2 right-2 z-10 px-2.5 py-1 rounded-md bg-slate-950/95 text-[10px] font-bold text-white pointer-events-none select-none">HSLC Hub</div>
-            </div>
-
-            <!-- Buffering Spinner -->
-            <div id="mp4Spinner" class="hidden absolute inset-0 items-center justify-center bg-black/35 pointer-events-none">
-              <div class="w-10 h-10 rounded-full border-4 border-white/25 border-t-amber-400 animate-spin"></div>
-            </div>
+          <!-- Clean YouTube / Drive Embed (No YT Logo Mask) -->
+          <div id="cinemaIframeWrap" class="w-full h-full relative hidden">
+            <iframe id="cinemaIframe" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"></iframe>
+            <div class="absolute bottom-2 right-2 z-10 px-2.5 py-1 rounded bg-black/90 text-[10px] font-bold text-white pointer-events-none select-none">HSLC Hub</div>
           </div>
 
-          <!-- Dedicated Zero-Glitch Control Deck (Below video frame so controls NEVER block video or glitch on Android!) -->
-          <div id="mp4ControlDeck" class="hidden bg-slate-950 text-white px-3 sm:px-4 pt-2 pb-3 space-y-2 border-t border-white/10">
-            <!-- Smooth Native Range Scrubber -->
-            <div class="flex items-center gap-2.5">
-              <span id="mp4CurTime" class="text-[11px] font-mono text-slate-300 w-10 shrink-0">0:00</span>
-              <input id="mp4Range" type="range" min="0" max="1000" value="0" step="1" class="video-range flex-1" aria-label="Seek video" />
-              <span id="mp4DurTime" class="text-[11px] font-mono text-slate-300 w-10 text-right shrink-0">0:00</span>
+          <!-- Buffering Spinner -->
+          <div id="ytSpinner" class="hidden absolute inset-0 z-10 items-center justify-center bg-black/30 pointer-events-none">
+            <div class="w-10 h-10 rounded-full border-4 border-white/25 border-t-red-600 animate-spin"></div>
+          </div>
+
+          <!-- Classic YouTube-Style Overlay Controls (MP4 Mode — Clean, Minimal, Zero +10/-10) -->
+          <div id="ytOverlay" class="yt-overlay hidden">
+            <!-- Top Row (empty clean top gradient, speed chip on right) -->
+            <div class="flex items-center justify-end px-3 pt-2.5">
+              <button type="button" id="ytSpeedBtn" onclick="cycleMp4Speed(event)" class="yt-interactive px-2.5 py-1 rounded bg-black/60 hover:bg-black/80 text-white text-[11px] font-bold">1x</button>
             </div>
 
-            <!-- Transport & Utility Buttons (Large 40px Android Touch Targets) -->
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 sm:gap-2">
-                <button type="button" onclick="seekMp4(-10)" class="pressable h-9 px-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1" aria-label="Rewind 10 seconds">
-                  -10s
-                </button>
-                <button type="button" id="mp4PlayBtn" onclick="toggleMp4Play()" class="pressable h-9 px-3.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-xs font-bold flex items-center gap-1.5" aria-label="Play or pause">
-                  <svg id="mp4IconPlay" class="w-4 h-4 fill-white" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                  <svg id="mp4IconPause" class="w-4 h-4 fill-white hidden" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-                  <span id="mp4PlayText">Play</span>
-                </button>
-                <button type="button" onclick="seekMp4(10)" class="pressable h-9 px-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1" aria-label="Forward 10 seconds">
-                  +10s
-                </button>
-              </div>
+            <!-- Center Single YouTube Play/Pause Button -->
+            <div class="flex items-center justify-center">
+              <button type="button" onclick="toggleMp4Play(event)" class="yt-interactive w-14 h-14 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center active:scale-90 transition-transform" aria-label="Play or pause">
+                <svg id="ytCenterPlay" class="w-7 h-7 fill-white ml-0.5" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <svg id="ytCenterPause" class="w-7 h-7 fill-white hidden" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+              </button>
+            </div>
 
-              <div class="flex items-center gap-1.5">
-                <button type="button" id="mp4MuteBtn" onclick="toggleMp4Mute()" class="pressable h-9 px-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold" aria-label="Mute">Sound</button>
-                <button type="button" id="mp4SpeedBtn" onclick="cycleMp4Speed()" class="pressable h-9 px-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-amber-300" aria-label="Playback speed">1x</button>
-                <button type="button" onclick="togglePlayerFullscreen()" class="pressable h-9 px-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold" aria-label="Fullscreen">Full</button>
+            <!-- Bottom YouTube Bar: Red Scrubber + Controls Row -->
+            <div class="yt-interactive px-3 pb-2 space-y-0.5">
+              <input id="ytRange" type="range" min="0" max="1000" value="0" step="1" class="yt-scrubber" style="--yt-pct:0%;" aria-label="Seek video" />
+              <div class="flex items-center justify-between text-white text-xs">
+                <div class="flex items-center gap-3">
+                  <button type="button" onclick="toggleMp4Play(event)" class="p-1" aria-label="Play pause">
+                    <svg id="ytBarPlay" class="w-4 h-4 fill-white" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <svg id="ytBarPause" class="w-4 h-4 fill-white hidden" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                  </button>
+                  <button type="button" onclick="toggleMp4Mute(event)" class="p-1" aria-label="Mute or unmute">
+                    <svg id="ytVolOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                    <svg id="ytVolOff" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                  </button>
+                  <span id="ytTimeText" class="font-mono text-[11px] font-medium text-white/95">0:00 / 0:00</span>
+                </div>
+                <button type="button" onclick="togglePlayerFullscreen(event)" class="p-1.5" aria-label="Fullscreen">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                </button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Video Details + Up Next -->
+        <!-- Video Info & Up Next -->
         <div class="p-4 sm:p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div class="space-y-1 min-w-0">
@@ -784,7 +771,7 @@
               <button type="button" onclick="toggleCurrentVideoBookmark()" class="pressable px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">
                 <span id="playerBookmarkLabel">Save</span>
               </button>
-              <button type="button" onclick="togglePlayerFullscreen()" class="pressable px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Fullscreen</button>
+              <button type="button" onclick="togglePlayerFullscreen(event)" class="pressable px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Fullscreen</button>
             </div>
           </div>
 
@@ -797,7 +784,28 @@
     </div>
   </div>
 
-  <!-- ==================== PROTECTED DEVELOPER PHOTO VIEWER MODAL ==================== -->
+  <!-- ==================== IN-APP PDF READER MODAL (FIXES RAW CODE ISSUE) ==================== -->
+  <div id="pdfModal" class="app-modal fixed inset-0 z-50 bg-black/85 items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle">
+    <div class="w-full max-w-5xl h-[96vh] sm:h-[90vh] bg-white dark:bg-slate-900 sm:rounded-2xl overflow-hidden shadow-2xl flex flex-col">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800 gap-2 shrink-0">
+        <div class="min-w-0">
+          <h2 id="pdfModalTitle" class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white truncate">PDF Reader</h2>
+          <p id="pdfModalSub" class="text-[11px] text-slate-500 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="pdfExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="pressable px-3 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold whitespace-nowrap">Open / Download</a>
+          <button type="button" onclick="requestCloseModal()" class="pressable w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center" aria-label="Close PDF">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="relative flex-1 bg-slate-100 dark:bg-slate-950">
+        <iframe id="pdfViewerFrame" class="w-full h-full border-0 bg-white"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PROTECTED PHOTO VIEWER (CLEAN — ZERO WATERMARK) ==================== -->
   <div id="protectedPhotoModal" class="app-modal fixed inset-0 z-[60] bg-black/90 items-center justify-center p-4 protected-surface" role="dialog" aria-modal="true" aria-label="Protected Developer Photo">
     <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-white/15 overflow-hidden shadow-2xl text-white">
       <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
@@ -811,7 +819,7 @@
       </div>
 
       <div id="protectedCanvasWrap" class="relative bg-slate-950 flex items-center justify-center p-4 overflow-hidden select-none">
-        <canvas id="protectedPhotoCanvas" class="w-full max-w-[320px] aspect-square rounded-xl shadow-xl transition-all duration-150 protected-surface"></canvas>
+        <canvas id="protectedPhotoCanvas" class="w-full max-w-[340px] aspect-square rounded-xl shadow-xl transition-all duration-150 protected-surface"></canvas>
         <div class="absolute inset-0 z-20 bg-transparent protected-surface" oncontextmenu="return false;" ondragstart="return false;"></div>
         <div id="privacyCurtain" class="hidden absolute inset-0 z-30 bg-slate-950/95 flex-col items-center justify-center text-center p-6">
           <div class="font-display font-bold text-sm text-amber-400">Protected Content Hidden</div>
@@ -825,21 +833,8 @@
           <div class="font-display font-bold text-sm truncate">Saidul Laskar</div>
           <a href="mailto:Kl733993@gmail.com" class="text-xs text-brand-400 hover:underline break-all">Kl733993@gmail.com</a>
         </div>
-        <span class="px-2.5 py-1 rounded-full bg-white/10 text-[10px] font-bold text-emerald-300 shrink-0">Watermarked</span>
+        <span class="px-2.5 py-1 rounded-full bg-white/10 text-[10px] font-bold text-emerald-300 shrink-0">Protected</span>
       </div>
-    </div>
-  </div>
-
-  <!-- ==================== RESOURCE / EBOOK DETAIL MODAL ==================== -->
-  <div id="detailModal" class="app-modal fixed inset-0 z-50 bg-black/75 items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="w-full max-w-lg bg-white dark:bg-slate-900 sm:rounded-2xl rounded-t-2xl overflow-hidden shadow-2xl max-h-[88vh] flex flex-col">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
-        <span id="detailBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-100 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300">Details</span>
-        <button type="button" onclick="requestCloseModal()" class="pressable w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center" aria-label="Close">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div id="detailModalBody" class="p-4 sm:p-5 overflow-y-auto space-y-3.5"></div>
     </div>
   </div>
 
@@ -847,7 +842,7 @@
   <div id="searchModal" class="app-modal fixed inset-0 z-50 bg-black/75 items-start justify-center p-3 pt-16 sm:pt-20" role="dialog" aria-modal="true">
     <div class="w-full max-w-xl bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
       <div class="flex items-center gap-2 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
-        <input id="globalSearchInput" type="text" oninput="renderGlobalSearch()" placeholder="Search lectures, notes, eBooks..." class="flex-1 bg-transparent text-sm focus:outline-none text-slate-900 dark:text-white" />
+        <input id="globalSearchInput" type="text" oninput="renderGlobalSearch()" placeholder="Search published lectures &amp; eBooks..." class="flex-1 bg-transparent text-sm focus:outline-none text-slate-900 dark:text-white" />
         <button type="button" onclick="requestCloseModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-500">Close</button>
       </div>
       <div id="globalSearchResults" class="max-h-[60vh] overflow-y-auto p-3 space-y-1.5"></div>
@@ -859,7 +854,7 @@
 
   <script>
     /* =========================================================================
-       CONFIG & SAFE STORAGE
+       CONFIG & SAFE HELPERS (100% DATABASE-DRIVEN — ZERO HARDCODED CONTENT)
        ========================================================================= */
     const CONFIG = {
       FIREBASE_DB_URL: 'https://saidul-89666-default-rtdb.firebaseio.com',
@@ -877,201 +872,15 @@
     }
 
     /* =========================================================================
-       ASSEB HSLC 2027 SEED DATA
-       ========================================================================= */
-    const SEED_VIDEOS = [
-      {
-        id: 'vid-assam-revolts',
-        title: 'Anti-British Risings & Peasant Revolts in Assam (One-Shot)',
-        subject: 'Social Science',
-        chapter: 'History • Ch. 3',
-        duration: '18:40',
-        description: 'Complete ASSEB HSLC 2027 breakdown of Maniram Dewan, Phulaguri Dhawa (1861), and Patharughat (1894) with board-style 3 & 5 mark pointers.',
-        videoType: 'mp4',
-        videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
-        gradient: 'from-indigo-600 to-violet-700',
-        createdAt: 1735689600000
-      },
-      {
-        id: 'vid-letter-to-god',
-        title: 'A Letter to God — Line-by-Line Summary & Board Questions',
-        subject: 'English',
-        chapter: 'First Flight • Ch. 1',
-        duration: '14:25',
-        description: 'Master Lencho’s character sketch, irony in the ending, and top ASSEB HSLC previous-year questions.',
-        videoType: 'mp4',
-        videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
-        gradient: 'from-sky-600 to-indigo-700',
-        createdAt: 1735603200000
-      },
-      {
-        id: 'vid-tea-from-assam',
-        title: 'Glimpses of India: Coorg & Tea from Assam — Key Points',
-        subject: 'English',
-        chapter: 'First Flight • Ch. 7',
-        duration: '12:15',
-        description: 'Quick revision of Dhekiabari Tea Estate, legends of tea, and Coorg’s culture for HSLC 2027.',
-        videoType: 'mp4',
-        videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
-        gradient: 'from-emerald-600 to-teal-700',
-        createdAt: 1735516800000
-      }
-    ];
-
-    const STUDY_RESOURCES = [
-      {
-        id: 'res-eng-1',
-        title: 'A Letter to God — Complete Board Notes & Q&A',
-        subject: 'English',
-        category: 'Notes',
-        chapter: 'First Flight • Ch. 1',
-        summary: 'Short & long answer templates, Lencho character sketch, and vocabulary booster.',
-        highlights: ['Why did Lencho say raindrops were like new coins?', 'Explain the irony at the end of the story.', 'Postmaster’s generosity & faith theme (4-mark answer).']
-      },
-      {
-        id: 'res-eng-2',
-        title: 'Nelson Mandela: Long Walk to Freedom — Key Extracts',
-        subject: 'English',
-        category: 'Notes',
-        chapter: 'First Flight • Ch. 2',
-        summary: 'Twin obligations, meaning of courage, and apartheid resistance in board points.',
-        highlights: ['Inauguration at Union Buildings, Pretoria (10 May 1994).', 'Twin obligations every person has in life.', 'Boyhood freedom vs. young man’s freedom.']
-      },
-      {
-        id: 'res-eng-3',
-        title: 'Footprints Without Feet & The Midnight Visitor — PYQs',
-        subject: 'English',
-        category: 'PYQs',
-        chapter: 'Supplementary Reader',
-        summary: 'Most repeated ASSEB HSLC questions on Griffin and Ausable’s clever balcony trick.',
-        highlights: ['How did Ausable outwit Max without using a weapon?', 'Was Griffin a lawless scientist? Give three reasons.', 'Quick 2-mark rapid revision pointers.']
-      },
-      {
-        id: 'res-ss-1',
-        title: 'Partition of Bengal (1905) & Swadeshi Movement Notes',
-        subject: 'Social Science',
-        category: 'Notes',
-        chapter: 'History • Ch. 1',
-        summary: 'Lord Curzon’s partition plan, Swadeshi & Boycott, and impact on Indian nationalism.',
-        highlights: ['Official vs. real political motives behind 1905 partition.', 'Role of National Education & indigenous industries.', 'Annulment of Partition in 1911.']
-      },
-      {
-        id: 'res-ss-2',
-        title: 'Anti-British Risings & Peasant Revolts in Assam — PYQs',
-        subject: 'Social Science',
-        category: 'PYQs',
-        chapter: 'History • Ch. 3',
-        summary: 'High-weightage Assam History questions: Phulaguri Dhawa (1861), Rangia & Patharughat (1894).',
-        highlights: ['Causes and results of Phulaguri Dhawa (1861).', 'Why is Patharughat called Doli Ran?', 'Role of Maniram Dewan in the 1857 revolt in Assam.']
-      },
-      {
-        id: 'res-ss-3',
-        title: 'Geography of Assam: Brahmaputra & Barak Valleys',
-        subject: 'Social Science',
-        category: 'Practice',
-        chapter: 'Geography • Ch. 4',
-        summary: 'Map-pointing checklist, major tributaries, and conservation sanctuaries of Assam.',
-        highlights: ['North-bank vs. South-bank tributaries of Brahmaputra.', 'Transport & economic importance of Barak Valley.', 'Kaziranga, Manas, and Dibru-Saikhowa quick facts.']
-      }
-    ];
-
-    const SEED_EBOOKS = [
-      {
-        id: 'eb-eng-2027',
-        title: 'HSLC 2027 English Master Revision eBook',
-        subject: 'English',
-        edition: '2027 Edition',
-        pages: '68 Pages • First Flight + Grammar',
-        description: 'Complete chapter summaries, poetic devices, unseen passage tricks, and formal letter formats for ASSEB Class 10.',
-        gradient: 'from-indigo-600 to-sky-600',
-        downloadUrl: ''
-      },
-      {
-        id: 'eb-ss-hist',
-        title: 'Assam History & Swadeshi High-Score Guide',
-        subject: 'Social Science',
-        edition: 'Board Booster',
-        pages: '54 Pages • Timeline + 5-Mark Q&A',
-        description: 'Chronological timelines from 1857 to 1947, peasant revolts of Assam, and solved board model answers.',
-        gradient: 'from-violet-600 to-fuchsia-600',
-        downloadUrl: ''
-      },
-      {
-        id: 'eb-ss-geo',
-        title: 'Geography of Assam & Map-Work Handbook',
-        subject: 'Social Science',
-        edition: 'Exam Special',
-        pages: '42 Pages • Maps + Tables',
-        description: 'Easy tables for Assam’s rivers, minerals, population data, and map-pointing practice sets.',
-        gradient: 'from-emerald-600 to-teal-600',
-        downloadUrl: ''
-      }
-    ];
-
-    const SEED_MCQS = [
-      {
-        id: 'mcq-1',
-        subject: 'Social Science',
-        chapter: 'History • Ch. 3',
-        question: 'In which year did the historic peasant uprising of Phulaguri Dhawa take place in Assam?',
-        options: ['1857', '1861', '1894', '1905'],
-        answer: 1,
-        explanation: 'Phulaguri Dhawa occurred in October 1861 in Nagaon district against the British ban on poppy cultivation and proposed taxes on betel nut and pan.'
-      },
-      {
-        id: 'mcq-2',
-        subject: 'English',
-        chapter: 'First Flight • Ch. 1',
-        question: 'In "A Letter to God", how many pesos did Lencho receive in the envelope from the postmaster?',
-        options: ['100 pesos', '50 pesos', '70 pesos', '30 pesos'],
-        answer: 2,
-        explanation: 'Lencho asked for 100 pesos, but the postmaster and his colleagues could only collect 70 pesos.'
-      },
-      {
-        id: 'mcq-3',
-        subject: 'Social Science',
-        chapter: 'History • Ch. 1',
-        question: 'Who was the Viceroy of India responsible for the Partition of Bengal in 1905?',
-        options: ['Lord Dalhousie', 'Lord Curzon', 'Lord Mountbatten', 'Lord Canning'],
-        answer: 1,
-        explanation: 'Lord Curzon implemented the Partition of Bengal on 16 October 1905, sparking the Swadeshi Movement.'
-      },
-      {
-        id: 'mcq-4',
-        subject: 'English',
-        chapter: 'First Flight • Ch. 7',
-        question: 'Which tea garden in Assam was managed by Pranjol’s father in "Tea from Assam"?',
-        options: ['Digboi Estate', 'Dhekiabari Tea Estate', 'Jorhat Valley Estate', 'Dibrugarh Tea Park'],
-        answer: 1,
-        explanation: 'Pranjol’s father, Mr. Barua, was the manager of Dhekiabari Tea Estate in Upper Assam.'
-      },
-      {
-        id: 'mcq-5',
-        subject: 'Social Science',
-        chapter: 'History • Ch. 3',
-        question: 'Patharughat Peasant Uprising (Doli Ran) took place on 28 January of which year?',
-        options: ['1861', '1885', '1894', '1920'],
-        answer: 2,
-        explanation: 'The Patharughat uprising occurred on 28 January 1894 in Darrang district when peasants protested steep land revenue hikes.'
-      }
-    ];
-
-    const DAILY_TIPS = [
-      'Write 3-mark and 5-mark Social Science answers in numbered points with underlined dates (1861, 1894, 1905).',
-      'In HSLC English, quote one short phrase from the chapter to make your answer stand out.',
-      'Revise one Assam Geography map location every night—5 minutes daily locks in easy map marks.',
-      'After watching a lecture, close your notebook and write 3 bullet points from memory.'
-    ];
-
-    /* =========================================================================
-       STATE
+       APP STATE (STARTS CLEAN / EMPTY UNTIL FIREBASE CONTENT IS PUBLISHED)
        ========================================================================= */
     const state = {
       activeTab: 'home',
       activeModal: null,
-      videos: [...SEED_VIDEOS],
-      ebooks: [...SEED_EBOOKS],
-      mcqs: [...SEED_MCQS],
+      loading: true,
+      videos: [],
+      ebooks: [],
+      mcqs: [],
       subjectFilter: 'All',
       categoryFilter: 'All',
       savedOnly: false,
@@ -1081,13 +890,12 @@
       savedIds: safeGet('hslc_saved_ids', []),
       bestScore: safeGet('hslc_best_score', null),
       streak: safeGet('hslc_streak', 1),
-      tipIdx: 0,
       quiz: { list: [], index: 0, score: 0, answered: false, finished: false },
       currentVideoId: null
     };
 
     /* =========================================================================
-       ANDROID BACK BUTTON & NAVIGATION STACK
+       ANDROID HARDWARE BACK BUTTON & NAVIGATION STACK
        ========================================================================= */
     function pushNav(tab, modal) {
       const hash = modal ? `#${tab}/${modal}` : `#${tab}`;
@@ -1139,7 +947,9 @@
 
     function closeAllModalsDOM() {
       stopPlayer();
-      ['videoModal', 'protectedPhotoModal', 'detailModal', 'searchModal'].forEach(id => {
+      const pdfFrame = document.getElementById('pdfViewerFrame');
+      if (pdfFrame) pdfFrame.src = 'about:blank';
+      ['videoModal', 'pdfModal', 'protectedPhotoModal', 'searchModal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.remove('open');
       });
@@ -1164,7 +974,7 @@
     });
 
     /* =========================================================================
-       FIREBASE LIVE SYNC
+       LIVE FIREBASE SYNC (VIDEOS, EBOOKS, MOCK TESTS)
        ========================================================================= */
     async function syncFirebase() {
       const badge = document.getElementById('cloudSyncBadge');
@@ -1174,38 +984,47 @@
           fetch(`${CONFIG.FIREBASE_DB_URL}/ebooks.json`),
           fetch(`${CONFIG.FIREBASE_DB_URL}/mockTests.json`)
         ]);
-        let live = false;
         if (vR.ok) {
           const d = await vR.json();
           if (d && typeof d === 'object') {
-            const arr = Object.keys(d).map(k => ({ id: k, ...d[k] })).filter(x => x && x.title && x.videoUrl);
-            if (arr.length) { arr.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); state.videos = arr; live = true; }
+            state.videos = Object.keys(d).map(k => ({ id: k, ...d[k] })).filter(x => x && x.title && x.videoUrl).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           }
         }
         if (eR.ok) {
           const d = await eR.json();
           if (d && typeof d === 'object') {
-            const arr = Object.keys(d).map(k => ({ id: k, ...d[k] })).filter(x => x && x.title);
-            if (arr.length) { arr.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); state.ebooks = arr; live = true; }
+            state.ebooks = Object.keys(d).map(k => ({ id: k, ...d[k] })).filter(x => x && x.title).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           }
         }
         if (mR.ok) {
           const d = await mR.json();
           if (d && typeof d === 'object') {
-            const arr = Object.keys(d).map(k => ({ id: k, ...d[k] })).filter(x => x && x.question && Array.isArray(x.options));
-            if (arr.length) { arr.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); state.mcqs = arr; live = true; }
+            state.mcqs = Object.keys(d).map(k => ({ id: k, ...d[k] })).filter(x => x && x.question && Array.isArray(x.options)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           }
         }
-        if (badge) badge.textContent = live ? 'Live Cloud' : 'Ready';
+        if (badge) badge.textContent = 'Live Cloud';
       } catch (err) {
-        if (badge) badge.textContent = 'Built-in Library';
+        if (badge) badge.textContent = 'Cloud Ready';
       }
+      state.loading = false;
       updateStats();
       renderHomeVideos();
       renderVideos();
       renderSubjects();
       renderEbooks();
       initQuiz();
+    }
+
+    /* =========================================================================
+       CLEAN EMPTY STATE TEMPLATE
+       ========================================================================= */
+    function emptyCardHTML(title, subtitle) {
+      return `
+        <div class="col-span-full rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center space-y-1.5">
+          <div class="font-display font-bold text-sm sm:text-base text-slate-800 dark:text-slate-100">${esc(title)}</div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">${esc(subtitle)}</p>
+        </div>
+      `;
     }
 
     /* =========================================================================
@@ -1228,9 +1047,9 @@
 
     function videoCardHTML(v) {
       const saved = state.savedIds.includes(v.id);
-      const grad = v.gradient || (v.subject === 'English' ? 'from-sky-600 to-indigo-700' : 'from-indigo-600 to-violet-700');
+      const grad = v.subject === 'English' ? 'from-sky-600 to-indigo-700' : 'from-indigo-600 to-violet-700';
       return `
-        <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs flex flex-col">
+        <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
           <button type="button" onclick="openVideoPlayer('${esc(v.id)}')" class="pressable relative aspect-video w-full bg-gradient-to-br ${grad} p-3.5 flex flex-col justify-between text-left">
             <div class="flex items-center justify-between gap-2 w-full">
               <span class="px-2 py-0.5 rounded-full bg-black/35 text-white text-[10px] font-bold uppercase">${esc(v.subject)}</span>
@@ -1247,10 +1066,8 @@
               <p class="text-xs text-slate-500 dark:text-slate-400 clamp-2">${esc(v.description || '')}</p>
             </button>
             <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-              <button type="button" onclick="openVideoPlayer('${esc(v.id)}')" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">Watch Now →</button>
-              <button type="button" onclick="toggleBookmark('${esc(v.id)}', event)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${saved ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">
-                ${saved ? 'Saved' : 'Save'}
-              </button>
+              <button type="button" onclick="openVideoPlayer('${esc(v.id)}')" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">Watch →</button>
+              <button type="button" onclick="toggleBookmark('${esc(v.id)}', event)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${saved ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">${saved ? 'Saved' : 'Save'}</button>
             </div>
           </div>
         </article>
@@ -1258,7 +1075,12 @@
     }
 
     function renderHomeVideos() {
-      document.getElementById('homeVideosGrid').innerHTML = state.videos.slice(0, 3).map(videoCardHTML).join('');
+      const grid = document.getElementById('homeVideosGrid');
+      if (!state.videos.length) {
+        grid.innerHTML = emptyCardHTML('No Lectures Published Yet', 'New HSLC 2027 video lectures published from the Admin Studio will appear here automatically.');
+        return;
+      }
+      grid.innerHTML = state.videos.slice(0, 3).map(videoCardHTML).join('');
     }
 
     function setVideoFilter(subj) {
@@ -1273,7 +1095,9 @@
     function renderVideos() {
       const list = state.videoFilter === 'All' ? state.videos : state.videos.filter(v => v.subject === state.videoFilter);
       const grid = document.getElementById('videosGrid');
-      grid.innerHTML = list.length ? list.map(videoCardHTML).join('') : '<div class="col-span-full text-center py-10 text-sm text-slate-500">No lectures found yet.</div>';
+      grid.innerHTML = list.length
+        ? list.map(videoCardHTML).join('')
+        : emptyCardHTML('No Lectures Available', 'Lectures published for this subject will show up here right away.');
     }
 
     function openSubjectQuick(subj) { setSubjectFilter(subj); navigateTo('subjects'); }
@@ -1306,8 +1130,8 @@
     function renderSubjects() {
       const q = (document.getElementById('subjectSearchInput')?.value || '').trim().toLowerCase();
       const all = [
-        ...STUDY_RESOURCES.map(r => ({ ...r, kind: 'resource' })),
-        ...state.videos.map(v => ({ id: v.id, title: v.title, subject: v.subject, category: 'Videos', chapter: v.chapter, summary: v.description, kind: 'video' }))
+        ...state.videos.map(v => ({ id: v.id, title: v.title, subject: v.subject, category: 'Videos', chapter: v.chapter, summary: v.description, kind: 'video' })),
+        ...state.ebooks.map(e => ({ id: e.id, title: e.title, subject: e.subject, category: 'eBooks', chapter: e.pages || e.edition || 'PDF', summary: e.description, kind: 'ebook' }))
       ];
       const list = all.filter(it => {
         if (state.subjectFilter !== 'All' && it.subject !== state.subjectFilter) return false;
@@ -1318,12 +1142,12 @@
       });
       const grid = document.getElementById('subjectsGrid');
       if (!list.length) {
-        grid.innerHTML = '<div class="col-span-full text-center py-10 text-sm text-slate-500">No matching resources found.</div>';
+        grid.innerHTML = emptyCardHTML('No Study Material Yet', 'Published Lectures and eBooks/PDFs for this filter will appear here automatically.');
         return;
       }
       grid.innerHTML = list.map(it => {
         const saved = state.savedIds.includes(it.id);
-        const fn = it.kind === 'video' ? `openVideoPlayer('${esc(it.id)}')` : `openResourceDetail('${esc(it.id)}')`;
+        const fn = it.kind === 'video' ? `openVideoPlayer('${esc(it.id)}')` : `openPdfReader('${esc(it.id)}')`;
         return `
           <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between gap-3">
             <button type="button" onclick="${fn}" class="text-left space-y-1.5">
@@ -1335,7 +1159,7 @@
               <p class="text-xs text-slate-500 dark:text-slate-400 clamp-2">${esc(it.summary || '')}</p>
             </button>
             <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-              <button type="button" onclick="${fn}" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">${it.kind === 'video' ? 'Watch →' : 'Open Notes →'}</button>
+              <button type="button" onclick="${fn}" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">${it.kind === 'video' ? 'Watch Lecture →' : 'Read PDF →'}</button>
               <button type="button" onclick="toggleBookmark('${esc(it.id)}', event)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${saved ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">${saved ? 'Saved' : 'Save'}</button>
             </div>
           </article>
@@ -1356,22 +1180,22 @@
       const list = state.ebookFilter === 'All' ? state.ebooks : state.ebooks.filter(e => e.subject === state.ebookFilter);
       const grid = document.getElementById('ebooksGrid');
       if (!list.length) {
-        grid.innerHTML = '<div class="col-span-full text-center py-10 text-sm text-slate-500">No eBooks published yet.</div>';
+        grid.innerHTML = emptyCardHTML('No eBooks or PDFs Published Yet', 'eBooks and revision PDFs uploaded from the Admin Studio will appear here automatically.');
         return;
       }
       grid.innerHTML = list.map(eb => {
         const saved = state.savedIds.includes(eb.id);
         return `
           <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
-            <button type="button" onclick="openEbookDetail('${esc(eb.id)}')" class="pressable p-4 bg-gradient-to-br ${eb.gradient || 'from-indigo-600 to-violet-600'} text-white text-left">
-              <span class="inline-block px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase mb-2">${esc(eb.edition || '2027 Edition')}</span>
+            <button type="button" onclick="openPdfReader('${esc(eb.id)}')" class="pressable p-4 bg-gradient-to-br ${eb.gradient || 'from-indigo-600 to-violet-600'} text-white text-left">
+              <span class="inline-block px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase mb-2">${esc(eb.edition || 'PDF')}</span>
               <h3 class="font-display font-extrabold text-sm sm:text-base leading-snug">${esc(eb.title)}</h3>
               <p class="text-[11px] text-white/85 mt-1">${esc(eb.pages || eb.subject)}</p>
             </button>
             <div class="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
               <p class="text-xs text-slate-600 dark:text-slate-300 clamp-2">${esc(eb.description || '')}</p>
               <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-                <button type="button" onclick="openEbookDetail('${esc(eb.id)}')" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">View Details →</button>
+                <button type="button" onclick="openPdfReader('${esc(eb.id)}')" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline">Read PDF →</button>
                 <button type="button" onclick="toggleBookmark('${esc(eb.id)}', event)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${saved ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">${saved ? 'Saved' : 'Save'}</button>
               </div>
             </div>
@@ -1380,49 +1204,37 @@
       }).join('');
     }
 
-    function openResourceDetail(id) {
-      const r = STUDY_RESOURCES.find(x => x.id === id);
-      if (!r) return;
-      document.getElementById('detailBadge').textContent = `${r.subject} • ${r.category}`;
-      document.getElementById('detailModalBody').innerHTML = `
-        <h2 class="font-display font-extrabold text-lg text-slate-900 dark:text-white">${esc(r.title)}</h2>
-        <p class="text-xs font-semibold text-brand-600 dark:text-brand-400">${esc(r.chapter)}</p>
-        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${esc(r.summary)}</p>
-        <div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3.5 space-y-1.5">
-          <div class="text-[11px] font-bold uppercase text-slate-400">Exam Focus Points</div>
-          <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
-            ${(r.highlights || []).map(h => `<li>• ${esc(h)}</li>`).join('')}
-          </ul>
-        </div>
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="requestCloseModal()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Done</button>
-        </div>
-      `;
-      document.getElementById('detailModal').classList.add('open');
-      document.body.style.overflow = 'hidden';
-      openModalState('note');
+    /* =========================================================================
+       CLEAN IN-APP PDF VIEWER (PREVENTS RAW CODE / BROKEN PDF DISPLAY)
+       ========================================================================= */
+    function buildEmbeddablePdfUrl(rawUrl) {
+      const u = String(rawUrl || '').trim();
+      if (!u) return '';
+      // Google Drive links -> native Drive PDF preview
+      const driveMatch = u.match(/drive\.google\.com\/file\/d\/([^/]+)/) || u.match(/drive\.google\.com\/open\?id=([^&]+)/);
+      if (driveMatch) {
+        return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+      }
+      // Cloudinary or direct PDF -> Google Docs Viewer (renders crisp PDF pages on Android & Desktop without showing raw bytes/code)
+      return `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(u)}`;
     }
 
-    function openEbookDetail(id) {
+    function openPdfReader(id) {
       const eb = state.ebooks.find(x => x.id === id);
       if (!eb) return;
-      const hasUrl = eb.downloadUrl && /^https?:\/\//i.test(eb.downloadUrl);
-      document.getElementById('detailBadge').textContent = `${eb.subject} • ${eb.edition || 'eBook'}`;
-      document.getElementById('detailModalBody').innerHTML = `
-        <h2 class="font-display font-extrabold text-lg text-slate-900 dark:text-white">${esc(eb.title)}</h2>
-        <p class="text-xs font-semibold text-brand-600 dark:text-brand-400">${esc(eb.pages || 'ASSEB HSLC 2027')}</p>
-        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${esc(eb.description || '')}</p>
-        <div class="flex flex-wrap justify-end gap-2 pt-2">
-          ${hasUrl
-            ? `<a href="${esc(eb.downloadUrl)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Open / Download PDF</a>`
-            : `<a href="https://wa.me/916000622706?text=${encodeURIComponent('Hello Ma\'am, please share the eBook: ' + eb.title)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Request on WhatsApp</a>`
-          }
-          <button type="button" onclick="requestCloseModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Close</button>
-        </div>
-      `;
-      document.getElementById('detailModal').classList.add('open');
+      const rawUrl = (eb.downloadUrl || '').trim();
+      if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) {
+        showToast('PDF link not attached yet');
+        return;
+      }
+      document.getElementById('pdfModalTitle').textContent = eb.title;
+      document.getElementById('pdfModalSub').textContent = `${eb.subject || ''} • ${eb.pages || eb.edition || 'PDF'}`;
+      document.getElementById('pdfExternalLink').href = rawUrl;
+      document.getElementById('pdfViewerFrame').src = buildEmbeddablePdfUrl(rawUrl);
+
+      document.getElementById('pdfModal').classList.add('open');
       document.body.style.overflow = 'hidden';
-      openModalState('ebook');
+      openModalState('pdf');
     }
 
     function toggleBookmark(id, ev) {
@@ -1440,7 +1252,7 @@
     }
 
     /* =========================================================================
-       MOCK TEST ENGINE
+       MOCK TEST ENGINE (EMPTY UNTIL ADMIN PUBLISHES MCQS)
        ========================================================================= */
     function setMockFilter(subj) {
       state.mockFilter = subj;
@@ -1453,16 +1265,16 @@
 
     function initQuiz() {
       const pool = state.mockFilter === 'All' ? state.mcqs : state.mcqs.filter(m => m.subject === state.mockFilter);
-      state.quiz = { list: pool.length ? pool : state.mcqs, index: 0, score: 0, answered: false, finished: false };
+      state.quiz = { list: pool, index: 0, score: 0, answered: false, finished: false };
       renderQuiz();
     }
-    function restartQuiz() { initQuiz(); showToast('Mock test restarted'); }
+    function restartQuiz() { initQuiz(); if (state.quiz.list.length) showToast('Mock test restarted'); }
 
     function renderQuiz() {
       const box = document.getElementById('quizContainer');
       const qz = state.quiz;
       if (!qz.list.length) {
-        box.innerHTML = '<div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 text-center text-sm text-slate-500">No MCQs available.</div>';
+        box.innerHTML = emptyCardHTML('No Mock Test Questions Yet', 'Questions published by your educator from the Admin Studio will appear here automatically.');
         return;
       }
       if (qz.finished) {
@@ -1470,7 +1282,7 @@
         box.innerHTML = `
           <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 text-center space-y-4">
             <div class="font-display font-extrabold text-3xl text-brand-600 dark:text-brand-400">${qz.score} / ${qz.list.length} (${pct}%)</div>
-            <p class="text-sm text-slate-600 dark:text-slate-300">${pct >= 80 ? 'Excellent HSLC 2027 preparation!' : 'Great practice — review explanations and try again!'}</p>
+            <p class="text-sm text-slate-600 dark:text-slate-300">${pct >= 80 ? 'Excellent HSLC 2027 preparation!' : 'Great practice — review explanations and retry!'}</p>
             <div class="flex flex-wrap justify-center gap-2">
               <button type="button" onclick="restartQuiz()" class="pressable px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Retry Test</button>
               <button type="button" onclick="navigateTo('videos')" class="pressable px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Watch Lectures</button>
@@ -1533,7 +1345,7 @@
       const exp = document.getElementById('quizExp');
       exp.classList.remove('hidden');
       exp.className = 'rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed ' + (ok ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-200' : 'bg-amber-50 dark:bg-amber-500/10 text-amber-900 dark:text-amber-200');
-      exp.innerHTML = `<strong>${ok ? 'Correct!' : 'Explanation:'}</strong> ${esc(it.explanation || '')}`;
+      exp.innerHTML = `<strong>${ok ? 'Correct!' : 'Explanation:'}</strong> ${esc(it.explanation || 'Review this topic from your lecture notes.')}`;
       document.getElementById('quizNextBtn').classList.remove('hidden');
     }
 
@@ -1554,16 +1366,17 @@
     }
 
     /* =========================================================================
-       ROCK-SOLID ZERO-GLITCH VIDEO PLAYER
+       EXACT YOUTUBE-STYLE VIDEO PLAYER (NO LOGO, NO +10/-10)
        ========================================================================= */
     const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
     let speedIdx = 1;
     let isSeekingRange = false;
+    let ytHideTimer = null;
 
     function parseVideoSource(url, type) {
       const u = String(url || '').trim();
       const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-      if (yt) return { mode: 'iframe', src: `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0&modestbranding=1&iv_load_policy=3&playsinline=1&autoplay=1` };
+      if (yt) return { mode: 'iframe', src: `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0&modestbranding=1&iv_load_policy=3&playsinline=1&color=white&autoplay=1` };
       if (u.includes('drive.google.com/file/d/')) {
         const m = u.match(/\/d\/([^/]+)/);
         if (m) return { mode: 'iframe', src: `https://drive.google.com/file/d/${m[1]}/preview` };
@@ -1592,29 +1405,31 @@
 
       const parsed = parseVideoSource(v.videoUrl, v.videoType);
       const vid = document.getElementById('cinemaVideoEl');
-      const deck = document.getElementById('mp4ControlDeck');
+      const overlay = document.getElementById('ytOverlay');
       const ifWrap = document.getElementById('cinemaIframeWrap');
       const ifEl = document.getElementById('cinemaIframe');
 
       if (parsed.mode === 'iframe') {
         vid.classList.add('hidden');
-        deck.classList.add('hidden');
+        overlay.classList.add('hidden');
         ifWrap.classList.remove('hidden');
         ifEl.src = parsed.src;
       } else {
         ifWrap.classList.add('hidden');
         ifEl.src = 'about:blank';
         vid.classList.remove('hidden');
-        deck.classList.remove('hidden');
+        overlay.classList.remove('hidden', 'yt-hidden');
         speedIdx = 1;
         vid.playbackRate = 1;
-        document.getElementById('mp4SpeedBtn').textContent = '1x';
-        document.getElementById('mp4Range').value = 0;
-        document.getElementById('mp4CurTime').textContent = '0:00';
-        document.getElementById('mp4DurTime').textContent = '0:00';
+        document.getElementById('ytSpeedBtn').textContent = '1x';
+        const range = document.getElementById('ytRange');
+        range.value = 0;
+        range.style.setProperty('--yt-pct', '0%');
+        document.getElementById('ytTimeText').textContent = '0:00 / 0:00';
         vid.src = parsed.src;
         vid.load();
         vid.play().catch(() => {});
+        scheduleHideYtOverlay();
       }
 
       const upNext = state.videos.filter(x => x.id !== v.id);
@@ -1630,7 +1445,7 @@
               </div>
             </button>
           `).join('')
-        : '<p class="text-xs text-slate-400">More lectures coming soon.</p>';
+        : '<p class="text-xs text-slate-400">No more lectures in queue.</p>';
 
       const modal = document.getElementById('videoModal');
       if (!modal.classList.contains('open')) {
@@ -1641,11 +1456,12 @@
     }
 
     function stopPlayer() {
+      clearTimeout(ytHideTimer);
       const vid = document.getElementById('cinemaVideoEl');
       if (vid) { vid.pause(); vid.removeAttribute('src'); vid.load(); }
       const ifEl = document.getElementById('cinemaIframe');
       if (ifEl) ifEl.src = 'about:blank';
-      const spin = document.getElementById('mp4Spinner');
+      const spin = document.getElementById('ytSpinner');
       if (spin) { spin.classList.add('hidden'); spin.classList.remove('flex'); }
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     }
@@ -1656,46 +1472,77 @@
     }
     function toggleCurrentVideoBookmark() { if (state.currentVideoId) toggleBookmark(state.currentVideoId); }
 
-    function syncPlayBtnUI() {
+    function showYtOverlay() {
+      const ov = document.getElementById('ytOverlay');
+      if (ov) ov.classList.remove('yt-hidden');
+      scheduleHideYtOverlay();
+    }
+
+    function scheduleHideYtOverlay() {
+      clearTimeout(ytHideTimer);
+      const vid = document.getElementById('cinemaVideoEl');
+      const ov = document.getElementById('ytOverlay');
+      if (!vid || !ov) return;
+      ytHideTimer = setTimeout(() => {
+        if (!vid.paused && !isSeekingRange) ov.classList.add('yt-hidden');
+      }, 2800);
+    }
+
+    function handleVideoTap() {
+      const ov = document.getElementById('ytOverlay');
+      if (!ov) return;
+      if (ov.classList.contains('yt-hidden')) showYtOverlay();
+      else ov.classList.add('yt-hidden');
+    }
+
+    function syncPlayIcons() {
       const vid = document.getElementById('cinemaVideoEl');
       const playing = vid && !vid.paused && !vid.ended;
-      document.getElementById('mp4IconPlay').classList.toggle('hidden', playing);
-      document.getElementById('mp4IconPause').classList.toggle('hidden', !playing);
-      document.getElementById('mp4PlayText').textContent = playing ? 'Pause' : 'Play';
+      document.getElementById('ytCenterPlay').classList.toggle('hidden', playing);
+      document.getElementById('ytCenterPause').classList.toggle('hidden', !playing);
+      document.getElementById('ytBarPlay').classList.toggle('hidden', playing);
+      document.getElementById('ytBarPause').classList.toggle('hidden', !playing);
     }
 
-    function toggleMp4Play() {
+    function toggleMp4Play(e) {
+      if (e) e.stopPropagation();
       const vid = document.getElementById('cinemaVideoEl');
       if (!vid) return;
-      if (vid.paused) vid.play().catch(() => {});
-      else vid.pause();
+      if (vid.paused) {
+        vid.play().catch(() => {});
+        scheduleHideYtOverlay();
+      } else {
+        vid.pause();
+        clearTimeout(ytHideTimer);
+        document.getElementById('ytOverlay').classList.remove('yt-hidden');
+      }
     }
 
-    function seekMp4(delta) {
-      const vid = document.getElementById('cinemaVideoEl');
-      if (!vid || !isFinite(vid.duration)) return;
-      vid.currentTime = Math.max(0, Math.min(vid.duration, vid.currentTime + delta));
-    }
-
-    function toggleMp4Mute() {
+    function toggleMp4Mute(e) {
+      if (e) e.stopPropagation();
       const vid = document.getElementById('cinemaVideoEl');
       if (!vid) return;
       vid.muted = !vid.muted;
-      document.getElementById('mp4MuteBtn').textContent = vid.muted ? 'Muted' : 'Sound';
+      document.getElementById('ytVolOn').classList.toggle('hidden', vid.muted);
+      document.getElementById('ytVolOff').classList.toggle('hidden', !vid.muted);
+      showYtOverlay();
     }
 
-    function cycleMp4Speed() {
+    function cycleMp4Speed(e) {
+      if (e) e.stopPropagation();
       const vid = document.getElementById('cinemaVideoEl');
       if (!vid) return;
       speedIdx = (speedIdx + 1) % SPEEDS.length;
       const r = SPEEDS[speedIdx];
       vid.playbackRate = r;
-      document.getElementById('mp4SpeedBtn').textContent = r + 'x';
+      document.getElementById('ytSpeedBtn').textContent = r + 'x';
       showToast(`Speed: ${r}x`);
+      showYtOverlay();
     }
 
-    async function togglePlayerFullscreen() {
-      const box = document.getElementById('playerFrameBox');
+    async function togglePlayerFullscreen(e) {
+      if (e) e.stopPropagation();
+      const box = document.getElementById('ytShell');
       const vid = document.getElementById('cinemaVideoEl');
       try {
         if (!document.fullscreenElement && !document.webkitFullscreenElement) {
@@ -1706,53 +1553,57 @@
         } else {
           if (document.exitFullscreen) await document.exitFullscreen();
           else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-          if (screen.orientation && screen.orientation.unlock) { try { screen.orientation.unlock(); } catch (e) {} }
+          if (screen.orientation && screen.orientation.unlock) { try { screen.orientation.unlock(); } catch (err) {} }
         }
-      } catch (e) {}
+      } catch (err) {}
     }
 
     function bindVideoEvents() {
       const vid = document.getElementById('cinemaVideoEl');
-      const range = document.getElementById('mp4Range');
-      const cur = document.getElementById('mp4CurTime');
-      const dur = document.getElementById('mp4DurTime');
-      const spin = document.getElementById('mp4Spinner');
+      const range = document.getElementById('ytRange');
+      const timeText = document.getElementById('ytTimeText');
+      const spin = document.getElementById('ytSpinner');
 
-      vid.addEventListener('play', syncPlayBtnUI);
-      vid.addEventListener('pause', syncPlayBtnUI);
-      vid.addEventListener('ended', syncPlayBtnUI);
+      vid.addEventListener('play', syncPlayIcons);
+      vid.addEventListener('pause', syncPlayIcons);
+      vid.addEventListener('ended', () => {
+        syncPlayIcons();
+        document.getElementById('ytOverlay').classList.remove('yt-hidden');
+      });
       vid.addEventListener('waiting', () => { spin.classList.remove('hidden'); spin.classList.add('flex'); });
       vid.addEventListener('playing', () => { spin.classList.add('hidden'); spin.classList.remove('flex'); });
       vid.addEventListener('canplay', () => { spin.classList.add('hidden'); spin.classList.remove('flex'); });
 
-      vid.addEventListener('loadedmetadata', () => {
-        dur.textContent = fmtTime(vid.duration);
-      });
-
       vid.addEventListener('timeupdate', () => {
         if (isSeekingRange || !isFinite(vid.duration) || vid.duration <= 0) return;
-        range.value = Math.round((vid.currentTime / vid.duration) * 1000);
-        cur.textContent = fmtTime(vid.currentTime);
-        dur.textContent = fmtTime(vid.duration);
+        const pct = (vid.currentTime / vid.duration) * 100;
+        range.value = Math.round(pct * 10);
+        range.style.setProperty('--yt-pct', pct.toFixed(2) + '%');
+        timeText.textContent = `${fmtTime(vid.currentTime)} / ${fmtTime(vid.duration)}`;
       });
 
-      range.addEventListener('input', () => {
+      range.addEventListener('input', (e) => {
+        e.stopPropagation();
         isSeekingRange = true;
+        clearTimeout(ytHideTimer);
+        const pct = Number(range.value) / 10;
+        range.style.setProperty('--yt-pct', pct.toFixed(2) + '%');
         if (isFinite(vid.duration) && vid.duration > 0) {
-          const t = (Number(range.value) / 1000) * vid.duration;
-          cur.textContent = fmtTime(t);
+          timeText.textContent = `${fmtTime((pct / 100) * vid.duration)} / ${fmtTime(vid.duration)}`;
         }
       });
-      range.addEventListener('change', () => {
+      range.addEventListener('change', (e) => {
+        e.stopPropagation();
         if (isFinite(vid.duration) && vid.duration > 0) {
           vid.currentTime = (Number(range.value) / 1000) * vid.duration;
         }
         isSeekingRange = false;
+        scheduleHideYtOverlay();
       });
     }
 
     /* =========================================================================
-       PROTECTED PHOTO VIEWER
+       PROTECTED PHOTO VIEWER (CLEAN IMAGE — NO WATERMARK)
        ========================================================================= */
     function openProtectedPhotoModal() {
       document.getElementById('protectedPhotoModal').classList.add('open');
@@ -1775,19 +1626,6 @@
         const sc = Math.max(sz / img.width, sz / img.height);
         const w = img.width * sc, h = img.height * sc;
         ctx.drawImage(img, (sz - w) / 2, 0, w, h);
-
-        ctx.save();
-        ctx.translate(sz / 2, sz / 2);
-        ctx.rotate(-Math.PI / 6);
-        ctx.font = '700 14px Inter, sans-serif';
-        ctx.fillStyle = 'rgba(255,255,255,0.18)';
-        ctx.textAlign = 'center';
-        for (let y = -sz; y <= sz; y += 85) {
-          for (let x = -sz; x <= sz; x += 200) {
-            ctx.fillText('© SAIDUL LASKAR • PROTECTED', x, y);
-          }
-        }
-        ctx.restore();
       };
       img.onerror = () => {
         ctx.fillStyle = '#312E81';
@@ -1852,8 +1690,7 @@
       const box = document.getElementById('globalSearchResults');
       const all = [
         ...state.videos.map(v => ({ type: 'Lecture', title: v.title, sub: v.subject, fn: () => { closeAllModalsDOM(); openVideoPlayer(v.id); } })),
-        ...STUDY_RESOURCES.map(r => ({ type: r.category, title: r.title, sub: r.subject, fn: () => { closeAllModalsDOM(); openResourceDetail(r.id); } })),
-        ...state.ebooks.map(e => ({ type: 'eBook', title: e.title, sub: e.subject, fn: () => { closeAllModalsDOM(); openEbookDetail(e.id); } }))
+        ...state.ebooks.map(e => ({ type: 'PDF', title: e.title, sub: e.subject, fn: () => { closeAllModalsDOM(); openPdfReader(e.id); } }))
       ];
       const list = q ? all.filter(i => `${i.title} ${i.sub} ${i.type}`.toLowerCase().includes(q)) : all.slice(0, 6);
       window._sFns = list.map(i => i.fn);
@@ -1867,7 +1704,7 @@
               <span class="px-2 py-0.5 rounded bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-300 text-[10px] font-bold shrink-0">${esc(i.type)}</span>
             </button>
           `).join('')
-        : '<div class="text-center py-6 text-xs text-slate-400">No matches found.</div>';
+        : '<div class="text-center py-6 text-xs text-slate-400">No published content matches yet.</div>';
     }
 
     function handleInquirySubmit(e) {
@@ -1890,11 +1727,6 @@
       safeSet('hslc_theme', dark ? 'dark' : 'light');
     }
 
-    function nextStudyTip() {
-      state.tipIdx = (state.tipIdx + 1) % DAILY_TIPS.length;
-      document.getElementById('dailyTipText').textContent = DAILY_TIPS[state.tipIdx];
-    }
-
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toastEl');
@@ -1915,9 +1747,7 @@
         safeSet('hslc_last_visit', today);
       }
 
-      document.getElementById('dailyTipText').textContent = DAILY_TIPS[0];
       bindVideoEvents();
-
       setSubjectFilter('All');
       setCategoryFilter('All');
       setVideoFilter('All');
@@ -1933,7 +1763,7 @@
       try { history.replaceState({ tab: start, modal: null }, '', '#' + start); } catch (e) {}
       navigateTo(start, true);
 
-      ['videoModal', 'protectedPhotoModal', 'detailModal', 'searchModal'].forEach(id => {
+      ['videoModal', 'pdfModal', 'protectedPhotoModal', 'searchModal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('click', (e) => { if (e.target === el) requestCloseModal(); });
       });
