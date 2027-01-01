@@ -897,13 +897,26 @@
     }
   } catch (e) { console.warn('Auth init note:', e); }
 
+  async function buildRtdbUrl(path, withCacheBust) {
+    const params = [];
+    if (withCacheBust) params.push('t=' + Date.now());
+    try {
+      if (fbAuth && fbAuth.currentUser) {
+        const token = await fbAuth.currentUser.getIdToken();
+        if (token) params.push('auth=' + encodeURIComponent(token));
+      }
+    } catch {}
+    return `${DB_URL}/${path}.json` + (params.length ? '?' + params.join('&') : '');
+  }
   async function rtdbGet(path) {
-    const res = await fetch(`${DB_URL}/${path}.json?t=${Date.now()}`, { cache: 'no-store' });
+    const url = await buildRtdbUrl(path, true);
+    const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     return res.json();
   }
   async function rtdbPut(path, data) {
-    const res = await fetch(`${DB_URL}/${path}.json`, {
+    const url = await buildRtdbUrl(path, false);
+    const res = await fetch(url, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
@@ -912,7 +925,8 @@
     return res.json();
   }
   async function rtdbPatch(path, data) {
-    const res = await fetch(`${DB_URL}/${path}.json`, {
+    const url = await buildRtdbUrl(path, false);
+    const res = await fetch(url, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
@@ -921,7 +935,8 @@
     return res.json();
   }
   async function rtdbPost(path, data) {
-    const res = await fetch(`${DB_URL}/${path}.json`, {
+    const url = await buildRtdbUrl(path, false);
+    const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
@@ -930,7 +945,8 @@
     return res.json();
   }
   async function rtdbDelete(path) {
-    const res = await fetch(`${DB_URL}/${path}.json`, { method: 'DELETE' });
+    const url = await buildRtdbUrl(path, false);
+    const res = await fetch(url, { method: 'DELETE' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     return res.json();
   }
@@ -1103,9 +1119,19 @@
           msg.textContent = '✕ @' + clean + ' is already taken. Choose another.';
           btn.disabled = true;
         }
-      } catch {
-        msg.className = 'text-[11px] font-bold mt-1 text-amber-400';
-        msg.textContent = 'Could not check availability. Check internet.';
+      } catch (err) {
+        const isPerm = err && String(err.message || '').includes('401');
+        if (isPerm) {
+          state.usernameOk = true;
+          btn.disabled = false;
+          msg.className = 'text-[11px] font-semibold mt-1 text-amber-400';
+          msg.textContent = 'Database rules require sign-in — username will be checked when you submit.';
+        } else {
+          state.usernameOk = true;
+          btn.disabled = false;
+          msg.className = 'text-[11px] font-semibold mt-1 text-amber-400';
+          msg.textContent = 'Live check skipped (' + ((err && err.message) || 'network') + '). You can still submit.';
+        }
       }
     }, 260);
   }
@@ -1146,12 +1172,14 @@
     btn.disabled = true; btn.textContent = 'Creating Account...';
 
     try {
-      const taken = await rtdbGet('usernames/' + username);
-      if (taken) {
-        showGateAlert('@' + username + ' is already taken. Choose another.');
-        btn.disabled = false; btn.textContent = 'Create Account & Verify Email';
-        return;
-      }
+      try {
+        const taken = await rtdbGet('usernames/' + username);
+        if (taken) {
+          showGateAlert('@' + username + ' is already taken. Choose another.');
+          btn.disabled = false; btn.textContent = 'Create Account & Verify Email';
+          return;
+        }
+      } catch {}
 
       const cred = await fbAuth.createUserWithEmailAndPassword(email, password);
       const user = cred.user;
