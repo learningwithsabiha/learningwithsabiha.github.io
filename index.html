@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -29,12 +29,21 @@
   </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
-    html, body { overscroll-behavior-y: contain; overflow-x: hidden; touch-action: manipulation; }
-    button, a, [onclick] { touch-action: manipulation; }
-    button:active, a:active, .touch-press:active { transform: scale(0.97); }
+    html { height: auto; min-height: 100%; overflow-y: auto; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body { min-height: 100%; overflow-x: clip; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    button, a, input, select, textarea, [onclick], [role="button"] { touch-action: manipulation; }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+    button:active, a:active, .touch-press:active { transform: scale(0.98); }
     .min-h-app { min-height: 100vh; min-height: 100dvh; }
-    .chat-box-height { height: calc(100dvh - 245px); min-height: 360px; max-height: 620px; }
-    @media (min-width: 768px) { .chat-box-height { height: calc(100dvh - 270px); min-height: 440px; } }
+    .scroll-panel { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    .chat-box-height { height: calc(100dvh - 245px); min-height: 360px; max-height: 640px; }
+    @media (min-width: 768px) { .chat-box-height { height: calc(100dvh - 255px); min-height: 440px; max-height: 700px; } }
+    @media (pointer: fine) {
+      ::-webkit-scrollbar { width: 8px; height: 8px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 999px; }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+    }
     #ptrIndicator {
       position: fixed;
       top: 64px;
@@ -362,7 +371,7 @@
             <h2 class="text-2xl font-extrabold font-display">Video Lectures</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Double-tap left/right for 10s seek, minimize to browse, like &amp; comment.</p>
           </div>
-          <input id="videoSearchInput" type="search" oninput="renderVideos()" placeholder="Search lectures..." class="w-full sm:w-60 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="videoSearchInput" type="search" oninput="renderVideos()" placeholder="Search lectures..." class="w-full sm:w-60 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div id="videoSubjectChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
         <div id="videosGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
@@ -375,7 +384,7 @@
             <h2 class="text-2xl font-extrabold font-display">PDF eBooks &amp; Notes</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Read chapter-wise study guides right inside the app.</p>
           </div>
-          <input id="ebookSearchInput" type="search" oninput="renderEbooks()" placeholder="Search eBooks..." class="w-full sm:w-60 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="ebookSearchInput" type="search" oninput="renderEbooks()" placeholder="Search eBooks..." class="w-full sm:w-60 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div id="ebookSubjectChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
         <div id="ebooksGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
@@ -499,7 +508,7 @@
         <!-- Chat Box Container -->
         <div class="chat-box-height rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
           <!-- Chat Messages Feed -->
-          <div id="publicChatFeed" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/70 dark:bg-slate-950/50"></div>
+          <div id="publicChatFeed" class="flex-1 min-h-0 overflow-y-auto scroll-panel p-4 space-y-3 bg-slate-50/70 dark:bg-slate-950/50"></div>
 
           <!-- Read-Only Notice (when admin pauses student messages) -->
           <div id="chatReadOnlyBar" class="hidden px-4 py-3 bg-amber-50 dark:bg-amber-500/10 border-t border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-semibold text-center">
@@ -510,12 +519,12 @@
           <form id="publicChatForm" onsubmit="sendPublicChatMessage(event)" class="p-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 space-y-2">
             <div id="chatQuickNameBar" class="hidden flex items-center gap-2">
               <span class="text-[11px] font-bold text-slate-500 whitespace-nowrap">Your Name:</span>
-              <input id="chatQuickNameInput" type="text" maxlength="40" placeholder="Enter your full name to chat..." class="flex-1 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <input id="chatQuickNameInput" type="text" maxlength="40" placeholder="Enter your full name to chat..." class="flex-1 px-3 py-2 sm:py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-base sm:text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div class="flex items-center gap-2">
               <div id="chatComposerAvatar" class="student-avatar-circle w-8 h-8 text-xs">S</div>
-              <input id="publicChatInput" type="text" required maxlength="500" placeholder="Write a public message or ask a doubt..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <button type="submit" id="btnSendChat" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition flex-shrink-0">Send</button>
+              <input id="publicChatInput" type="text" required maxlength="500" placeholder="Write a public message or ask a doubt..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="submit" id="btnSendChat" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition flex-shrink-0">Send</button>
             </div>
           </form>
         </div>
@@ -696,7 +705,7 @@
     </div>
 
     <!-- Scrollable Watch Body -->
-    <div id="ytDetailsScroll" class="flex-1 overflow-y-auto bg-white dark:bg-slate-950">
+    <div id="ytDetailsScroll" class="flex-1 min-h-0 overflow-y-auto scroll-panel bg-white dark:bg-slate-950">
       <div class="max-w-4xl mx-auto p-4 sm:p-6 space-y-5">
         <div class="space-y-2">
           <div class="flex items-center gap-2 flex-wrap">
@@ -725,8 +734,8 @@
             <span class="text-[11px] text-slate-500">Live Public</span>
           </div>
           <form onsubmit="submitVideoComment(event)" class="flex gap-2">
-            <input id="ytCommentInput" type="text" required maxlength="400" placeholder="Ask a doubt or add a comment..." class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Post</button>
+            <input id="ytCommentInput" type="text" required maxlength="400" placeholder="Ask a doubt or add a comment..." class="flex-1 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="submit" class="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Post</button>
           </form>
           <div id="ytCommentsList" class="space-y-3"></div>
         </div>
@@ -753,11 +762,11 @@
   </div>
 
   <!-- LOCAL STUDENT PROFILE MODAL -->
-  <div id="profileModal" class="hidden fixed inset-0 z-[80] bg-black/65 flex items-center justify-center p-4">
-    <div class="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-5 shadow-2xl anim-modal max-h-[88vh] overflow-y-auto">
+  <div id="profileModal" onclick="if(event.target===this)closeProfileModal()" class="hidden fixed inset-0 z-[80] bg-black/65 flex items-center justify-center p-4 overflow-y-auto scroll-panel">
+    <div class="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-5 shadow-2xl anim-modal max-h-[88vh] overflow-y-auto scroll-panel">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold font-display">Your Local Profile</h3>
-        <button type="button" onclick="closeProfileModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
+        <button type="button" onclick="closeProfileModal()" aria-label="Close profile" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold flex items-center justify-center">✕</button>
       </div>
       <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
         <div id="profAvatar" class="student-avatar-circle w-14 h-14 text-2xl">S</div>
@@ -769,11 +778,11 @@
       <form onsubmit="saveLocalProfile(event)" class="space-y-3.5">
         <div>
           <label class="block text-[11px] font-bold text-slate-500 mb-1">Your Full Name</label>
-          <input id="profInputName" type="text" required minlength="2" maxlength="50" oninput="document.getElementById('profAvatar').textContent=getFirstLetter(this.value);document.getElementById('profNamePreview').textContent=this.value.trim()||'Student';" placeholder="e.g. Chandan Das" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="profInputName" type="text" required minlength="2" maxlength="50" oninput="document.getElementById('profAvatar').textContent=getFirstLetter(this.value);document.getElementById('profNamePreview').textContent=this.value.trim()||'Student';" placeholder="e.g. Chandan Das" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
           <label class="block text-[11px] font-bold text-slate-500 mb-1">School / Class (Optional)</label>
-          <input id="profInputSchool" type="text" maxlength="60" placeholder="e.g. ASSEB Class 10" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="profInputSchool" type="text" maxlength="60" placeholder="e.g. ASSEB Class 10" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div class="grid grid-cols-2 gap-3 text-center pt-1">
           <div class="p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10">
@@ -785,14 +794,14 @@
             <div class="text-[11px] font-semibold text-slate-500">Best Score</div>
           </div>
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">Save Profile Locally</button>
+        <button type="submit" class="w-full min-h-[44px] py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">Save Profile Locally</button>
       </form>
     </div>
   </div>
 
   <!-- PROTECTED DEVELOPER PHOTO VIEWER (NO WATERMARK) -->
-  <div id="devPhotoModal" class="hidden fixed inset-0 z-[92] bg-black/92 flex flex-col items-center justify-center p-4 no-select-protect" oncontextmenu="return false;">
-    <button type="button" onclick="closeProtectedDevPhoto()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold">✕</button>
+  <div id="devPhotoModal" onclick="if(event.target===this)closeProtectedDevPhoto()" class="hidden fixed inset-0 z-[92] bg-black/90 flex flex-col items-center justify-center p-4 overflow-y-auto no-select-protect" oncontextmenu="return false;">
+    <button type="button" onclick="closeProtectedDevPhoto()" aria-label="Close photo viewer" class="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center">✕</button>
     <div id="devCanvasWrap" class="relative max-w-sm w-full rounded-3xl overflow-hidden shadow-2xl border border-white/15 transition duration-150">
       <canvas id="devPhotoCanvas" class="w-full h-auto block pointer-events-none"></canvas>
       <div class="absolute inset-0 z-10" oncontextmenu="return false;" ondragstart="return false;"></div>
@@ -886,6 +895,18 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
+  function escJs(str) {
+    return esc(String(str == null ? '' : str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r|\n/g, ' '));
+  }
+  function updateBodyScrollLock() {
+    const locked =
+      state.ytMode === 'expanded' ||
+      !document.getElementById('pdfModal').classList.contains('hidden') ||
+      !document.getElementById('profileModal').classList.contains('hidden') ||
+      !document.getElementById('devPhotoModal').classList.contains('hidden') ||
+      !document.getElementById('maintenanceOverlay').classList.contains('hidden');
+    document.body.style.overflow = locked ? 'hidden' : '';
+  }
   function getFirstLetter(name) {
     const cleaned = String(name || '').trim();
     const match = cleaned.match(/[A-Za-z0-9]/);
@@ -958,8 +979,12 @@
     document.getElementById('profTestsCount').textContent = count;
     document.getElementById('profBestPct').textContent = best + '%';
     document.getElementById('profileModal').classList.remove('hidden');
+    updateBodyScrollLock();
   }
-  function closeProfileModal() { document.getElementById('profileModal').classList.add('hidden'); }
+  function closeProfileModal() {
+    document.getElementById('profileModal').classList.add('hidden');
+    updateBodyScrollLock();
+  }
 
   function saveLocalProfile(e) {
     e.preventDefault();
@@ -1059,6 +1084,7 @@
     // Maintenance Mode
     document.getElementById('maintenanceOverlay').classList.toggle('hidden', !c.maintenanceMode);
     if (c.maintenanceMessage) document.getElementById('maintenanceMsgText').textContent = c.maintenanceMessage;
+    updateBodyScrollLock();
 
     // Home Section Visibility Toggles
     document.getElementById('homeNoticesSection').classList.toggle('hidden', c.showNotices === false);
@@ -1137,7 +1163,8 @@
     });
 
     if (tab === 'chat') syncPublicChat(false);
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    updateBodyScrollLock();
+    window.scrollTo(0, 0);
     if (!fromPop) { try { history.pushState({ tab }, '', '#' + tab); } catch {} }
   }
 
@@ -1160,11 +1187,17 @@
     }
     const badgeMap = {
       Exam: 'bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400',
+      Urgent: 'bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400',
+      'Mock Test': 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400',
       Class: 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400',
       Holiday: 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300',
+      Info: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
       General: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
     };
-    wrap.innerHTML = state.notices.map((n, i) => `
+    wrap.innerHTML = state.notices.map((n, i) => {
+      const noticeBody = n.body || n.message || '';
+      const noticeSched = n.scheduleText || n.scheduleDate || '';
+      return `
       <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border ${n.pinned ? 'border-l-4 border-l-rose-500 border-slate-200 dark:border-slate-800' : 'border-slate-200 dark:border-slate-800'} shadow-sm space-y-2 anim-card" style="animation-delay:${i * 35}ms">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 flex-wrap">
@@ -1174,18 +1207,25 @@
           <span class="text-[11px] text-slate-400 font-medium">${fmtDateShort(n.createdAt)}</span>
         </div>
         <h3 class="font-bold text-sm leading-snug">${esc(n.title)}</h3>
-        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">${esc(n.message)}</p>
-        ${n.scheduleDate ? `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-slate-700 dark:text-slate-300">📅 ${esc(n.scheduleDate)}</div>` : ''}
+        ${noticeBody ? `<p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed whitespace-pre-line">${esc(noticeBody)}</p>` : ''}
+        ${noticeSched ? `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-slate-700 dark:text-slate-300">📅 ${esc(noticeSched)}</div>` : ''}
       </div>
-    `).join('');
+    `;
+    }).join('');
   }
 
   // ==================== VIDEOS + YOUTUBE WATCH & MINI-PLAYER ====================
+  function getVideoThumb(v) {
+    if (v && (v.thumbnail || v.thumb)) return v.thumbnail || v.thumb;
+    const ytMatch = (v && v.url || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return ytMatch ? `https://img.youtube.com/vi/${ytMatch[1]}/hqdefault.jpg` : '';
+  }
   function videoCardHTML(v, i) {
+    const thumb = getVideoThumb(v);
     return `
-      <div onclick="openVideoById('${esc(v.id)}')" class="cursor-pointer group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md hover:border-indigo-400 transition anim-card" style="animation-delay:${i * 30}ms">
+      <div role="button" tabindex="0" onclick="openVideoById('${escJs(v.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openVideoById('${escJs(v.id)}');}" class="cursor-pointer group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md hover:border-indigo-400 transition anim-card" style="animation-delay:${i * 30}ms">
         <div class="relative aspect-video bg-slate-900 flex items-center justify-center overflow-hidden">
-          ${v.thumbnail ? `<img src="${esc(v.thumbnail)}" alt="${esc(v.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />` : `<div class="w-full h-full bg-gradient-to-br from-slate-800 via-indigo-950 to-slate-900 flex items-center justify-center"><div class="w-12 h-12 rounded-full bg-white/15 text-white flex items-center justify-center"><svg class="w-6 h-6 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>`}
+          ${thumb ? `<img src="${esc(thumb)}" alt="${esc(v.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />` : `<div class="w-full h-full bg-gradient-to-br from-slate-800 via-indigo-950 to-slate-900 flex items-center justify-center"><div class="w-12 h-12 rounded-full bg-white/15 text-white flex items-center justify-center"><svg class="w-6 h-6 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>`}
           <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/80 text-white text-[10px] font-bold">${esc(v.duration || 'HD')}</div>
           <div class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-indigo-600/90 text-white text-[10px] font-bold">${esc(v.subject || 'Class 10')}</div>
         </div>
@@ -1212,7 +1252,7 @@
   function renderVideos() {
     const subjects = ['All', ...new Set(state.videos.map(v => v.subject || 'General'))];
     document.getElementById('videoSubjectChips').innerHTML = subjects.map(s => `
-      <button type="button" onclick="state.videoSubject='${esc(s)}';renderVideos();" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${state.videoSubject === s ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'}">${esc(s)}</button>
+      <button type="button" onclick="state.videoSubject='${escJs(s)}';renderVideos();" class="px-3.5 py-2 sm:py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${state.videoSubject === s ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'}">${esc(s)}</button>
     `).join('');
     const q = (document.getElementById('videoSearchInput').value || '').trim().toLowerCase();
     const list = state.videos.filter(v => (state.videoSubject === 'All' || (v.subject || 'General') === state.videoSubject) && (!q || (v.title || '').toLowerCase().includes(q) || (v.subject || '').toLowerCase().includes(q)));
@@ -1247,12 +1287,15 @@
     document.getElementById('ytWatchTitle').textContent = v.title || 'Lecture';
     document.getElementById('ytWatchSubject').textContent = v.subject || 'Class 10';
     document.getElementById('ytWatchDate').textContent = fmtDateShort(v.createdAt);
-    document.getElementById('ytWatchDesc').textContent = v.description || 'ASSEB Class 10 (HSLC 2027) video lecture.';
+    document.getElementById('ytWatchDesc').textContent = v.description || v.desc || 'ASSEB Class 10 (HSLC 2027) video lecture.';
     document.getElementById('ytMiniTitle').textContent = v.title || 'Lecture';
     document.getElementById('ytMiniSub').textContent = v.subject || 'Tap to expand';
 
+    const wasExpanded = state.ytMode === 'expanded';
     const embed = getEmbedUrl(v.url);
     if (embed) {
+      clearTimeout(state.controlsTimeout);
+      document.getElementById('ytControlsOverlay').style.opacity = '1';
       htmlVid.pause(); htmlVid.removeAttribute('src'); htmlVid.classList.add('hidden');
       iframe.src = embed; iframe.classList.remove('hidden');
       dblLayer.classList.add('hidden'); centerPlay.classList.add('hidden'); bottomBar.classList.add('hidden'); speedBtn.classList.add('hidden');
@@ -1272,8 +1315,9 @@
     shell.classList.remove('yt-hidden', 'yt-mini');
     shell.classList.add('yt-expanded');
     state.ytMode = 'expanded';
-    document.body.style.overflow = 'hidden';
-    try { history.pushState({ tab: state.tab, video: v.id }, '', '#' + state.tab); } catch {}
+    updateBodyScrollLock();
+    if (!wasExpanded) { try { history.pushState({ tab: state.tab, video: v.id }, '', '#' + state.tab); } catch {} }
+    document.getElementById('ytDetailsScroll').scrollTop = 0;
     updateBookmarkBtnUI();
     renderUpNext();
     syncVideoEngagement(v.id);
@@ -1285,7 +1329,7 @@
     shell.classList.remove('yt-hidden', 'yt-mini');
     shell.classList.add('yt-expanded');
     state.ytMode = 'expanded';
-    document.body.style.overflow = 'hidden';
+    updateBodyScrollLock();
     try { history.pushState({ tab: state.tab, video: state.currentVideo.id }, '', '#' + state.tab); } catch {}
   }
   function minimizeVideoPlayer() {
@@ -1293,18 +1337,19 @@
     shell.classList.remove('yt-expanded');
     shell.classList.add('yt-mini');
     state.ytMode = 'mini';
-    document.body.style.overflow = '';
+    updateBodyScrollLock();
   }
   function closeVideoPlayer() {
     const htmlVid = document.getElementById('ytHtmlVideo');
     const iframe = document.getElementById('ytIframePlayer');
+    clearTimeout(state.controlsTimeout);
     htmlVid.pause(); htmlVid.removeAttribute('src'); iframe.src = '';
     const shell = document.getElementById('ytWatchShell');
     shell.classList.remove('yt-expanded', 'yt-mini');
     shell.classList.add('yt-hidden');
     state.ytMode = 'hidden';
     state.currentVideo = null;
-    document.body.style.overflow = '';
+    updateBodyScrollLock();
   }
 
   function togglePlayPause() {
@@ -1383,7 +1428,8 @@
 
     function bindZone(elId, delta) {
       const el = document.getElementById(elId);
-      let lastTap = 0, singleTimer = null;
+      let lastTap = 0, singleTimer = null, downX = 0, downY = 0;
+      el.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; });
       const handleTap = () => {
         const now = Date.now();
         if (now - lastTap < 310) {
@@ -1396,17 +1442,40 @@
           singleTimer = setTimeout(() => { toggleControlsVisibility(); }, 315);
         }
       };
-      el.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch' || e.button === 0) handleTap(); });
+      el.addEventListener('pointerup', (e) => {
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 12) return;
+        if (e.pointerType === 'touch' || e.button === 0) handleTap();
+      });
     }
     bindZone('ytTapLeft', -10);
     bindZone('ytTapRight', 10);
 
     document.addEventListener('keydown', (e) => {
-      if (state.ytMode !== 'expanded') return;
-      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-      if (e.key === 'ArrowLeft') { e.preventDefault(); seekBySeconds(-10); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); seekBySeconds(10); }
-      else if (e.key === ' ') { e.preventDefault(); togglePlayPause(); }
+      const inField = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement && document.activeElement.tagName);
+      if (e.key === 'Escape') {
+        if (!document.getElementById('devPhotoModal').classList.contains('hidden')) { closeProtectedDevPhoto(); return; }
+        if (!document.getElementById('pdfModal').classList.contains('hidden')) { closePdfModal(); return; }
+        if (!document.getElementById('profileModal').classList.contains('hidden')) { closeProfileModal(); return; }
+        if (state.ytMode === 'expanded') { minimizeVideoPlayer(); return; }
+      }
+      if (inField) return;
+      if (state.ytMode === 'expanded') {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); seekBySeconds(-10); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); seekBySeconds(10); }
+        else if (e.key === ' ' || e.key.toLowerCase() === 'k') { e.preventDefault(); togglePlayPause(); }
+        else if (e.key.toLowerCase() === 'm') { e.preventDefault(); toggleMute(); }
+        else if (e.key.toLowerCase() === 'f') { e.preventDefault(); toggleFullscreen(); }
+        return;
+      }
+      if (state.tab === 'mock' && !document.getElementById('mockQuizView').classList.contains('hidden')) {
+        const k = e.key.toLowerCase();
+        const map = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
+        if (k in map) {
+          const q = state.quizItems[state.quizIndex];
+          if (q && Array.isArray(q.options) && map[k] < q.options.length) selectQuizOption(map[k]);
+        } else if (e.key === 'ArrowLeft') { e.preventDefault(); prevQuizQuestion(); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); nextOrFinishQuiz(); }
+      }
     });
   }
 
@@ -1509,7 +1578,7 @@
             <span class="text-[10px] text-slate-400 ml-auto">${fmtDateShort(c.createdAt)}</span>
           </div>
           <p class="text-xs text-slate-700 dark:text-slate-300 mt-1 leading-relaxed break-words">${esc(c.text)}</p>
-          ${c.uid === state.deviceId ? `<button type="button" onclick="deleteOwnComment('${esc(c.id)}')" class="text-[10px] font-bold text-rose-500 mt-1 hover:underline">Delete</button>` : ''}
+          ${c.uid === state.deviceId ? `<button type="button" onclick="deleteOwnComment('${escJs(c.id)}')" class="text-[10px] font-bold text-rose-500 mt-1 hover:underline">Delete</button>` : ''}
         </div>
       </div>
     `).join('');
@@ -1517,17 +1586,20 @@
 
   function renderUpNext() {
     const others = state.videos.filter(v => !state.currentVideo || v.id !== state.currentVideo.id);
-    document.getElementById('ytUpNextList').innerHTML = others.length ? others.map(v => `
-      <div onclick="openVideoById('${esc(v.id)}')" class="cursor-pointer flex items-center gap-3 p-2 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-900 transition">
+    document.getElementById('ytUpNextList').innerHTML = others.length ? others.map(v => {
+      const thumb = getVideoThumb(v);
+      return `
+      <div onclick="openVideoById('${escJs(v.id)}')" class="cursor-pointer flex items-center gap-3 p-2 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-900 transition">
         <div class="w-28 aspect-video rounded-xl bg-slate-900 overflow-hidden flex-shrink-0 flex items-center justify-center">
-          ${v.thumbnail ? `<img src="${esc(v.thumbnail)}" class="w-full h-full object-cover" />` : `<svg class="w-6 h-6 text-white/70" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`}
+          ${thumb ? `<img src="${esc(thumb)}" loading="lazy" class="w-full h-full object-cover" />` : `<svg class="w-6 h-6 text-white/70" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`}
         </div>
         <div class="min-w-0 flex-1">
           <div class="text-xs font-bold line-clamp-2">${esc(v.title)}</div>
           <div class="text-[11px] text-slate-500 mt-0.5">${esc(v.subject || 'Class 10')}</div>
         </div>
       </div>
-    `).join('') : `<div class="text-xs text-slate-500">No more videos.</div>`;
+    `;
+    }).join('') : `<div class="text-xs text-slate-500">No more videos.</div>`;
   }
 
   function updateBookmarkBtnUI() {
@@ -1613,7 +1685,7 @@
                   ? 'bg-slate-900 dark:bg-indigo-600 text-white rounded-tr-sm shadow-sm'
                   : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-tl-sm shadow-sm'
             }">${esc(m.text)}</div>
-            ${isMine ? `<div><button type="button" onclick="deleteOwnChatMsg('${esc(m.id)}')" class="text-[10px] font-semibold text-rose-500 hover:underline">Delete</button></div>` : ''}
+            ${isMine ? `<div><button type="button" onclick="deleteOwnChatMsg('${escJs(m.id)}')" class="text-[10px] font-semibold text-rose-500 hover:underline">Delete</button></div>` : ''}
           </div>
         </div>
       `;
@@ -1676,12 +1748,14 @@
   function renderEbooks() {
     const subjects = ['All', ...new Set(state.ebooks.map(b => b.subject || 'General'))];
     document.getElementById('ebookSubjectChips').innerHTML = subjects.map(s => `
-      <button type="button" onclick="state.ebookSubject='${esc(s)}';renderEbooks();" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${state.ebookSubject === s ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'}">${esc(s)}</button>
+      <button type="button" onclick="state.ebookSubject='${escJs(s)}';renderEbooks();" class="px-3.5 py-2 sm:py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${state.ebookSubject === s ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'}">${esc(s)}</button>
     `).join('');
     const q = (document.getElementById('ebookSearchInput').value || '').trim().toLowerCase();
-    const list = state.ebooks.filter(b => (state.ebookSubject === 'All' || (b.subject || 'General') === state.ebookSubject) && (!q || (b.title || '').toLowerCase().includes(q)));
+    const list = state.ebooks.filter(b => (state.ebookSubject === 'All' || (b.subject || 'General') === state.ebookSubject) && (!q || (b.title || '').toLowerCase().includes(q) || (b.subject || '').toLowerCase().includes(q)));
     const grid = document.getElementById('ebooksGrid');
-    grid.innerHTML = list.length ? list.map((b, i) => `
+    grid.innerHTML = list.length ? list.map((b, i) => {
+      const bookDesc = b.description || b.desc || '';
+      return `
       <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4 anim-card" style="animation-delay:${i * 30}ms">
         <div class="space-y-2">
           <div class="flex items-center justify-between">
@@ -1689,11 +1763,12 @@
             <span class="text-[11px] text-slate-400">${esc(b.pages || 'PDF')}</span>
           </div>
           <h3 class="font-bold text-sm leading-snug">${esc(b.title)}</h3>
-          ${b.description ? `<p class="text-xs text-slate-500 line-clamp-2">${esc(b.description)}</p>` : ''}
+          ${bookDesc ? `<p class="text-xs text-slate-500 line-clamp-2">${esc(bookDesc)}</p>` : ''}
         </div>
-        <button type="button" onclick="openPdfModal('${esc(b.id)}')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Read in App</button>
+        <button type="button" onclick="openPdfModal('${escJs(b.id)}')" class="w-full min-h-[44px] py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Read in App</button>
       </div>
-    `).join('') : `<div class="sm:col-span-2 lg:col-span-3 p-8 rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">No PDF eBooks uploaded yet.</div>`;
+    `;
+    }).join('') : `<div class="sm:col-span-2 lg:col-span-3 p-8 rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">No PDF eBooks uploaded yet.</div>`;
   }
 
   function openPdfModal(id) {
@@ -1703,13 +1778,13 @@
     document.getElementById('pdfExternalLink').href = b.url || '#';
     document.getElementById('pdfModalFrame').src = buildPdfViewerUrl(b.url);
     document.getElementById('pdfModal').classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+    updateBodyScrollLock();
     try { history.pushState({ tab: state.tab, pdf: b.id }, '', '#' + state.tab); } catch {}
   }
   function closePdfModal() {
     document.getElementById('pdfModal').classList.add('hidden');
     document.getElementById('pdfModalFrame').src = '';
-    document.body.style.overflow = '';
+    updateBodyScrollLock();
   }
 
   // ==================== SUBJECT-WISE MOCK TESTS (LOCAL RESULTS) ====================
@@ -1748,7 +1823,7 @@
               <span class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">${count} MCQs</span>
             </div>
             <div class="text-xs text-slate-500">Separate subject test • ~${mins} mins • Instant scorecard</div>
-            <button type="button" onclick="startSubjectMockTest('${esc(sub)}')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">Start ${esc(sub)} Test</button>
+            <button type="button" onclick="startSubjectMockTest('${escJs(sub)}')" class="w-full min-h-[44px] py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">Start ${esc(sub)} Test</button>
           </div>
         </div>
       `;
@@ -1778,6 +1853,7 @@
   }
 
   function clearLocalResults() {
+    if (!confirm('Clear all saved mock test results on this device?')) return;
     state.localResults = [];
     lsSet('hslc_local_results', []);
     renderMyResults();
@@ -1847,7 +1923,7 @@
     const total = state.quizItems.length;
     let correct = 0;
     state.quizItems.forEach((q, idx) => { if (state.quizAnswers[idx] === resolveAnswerIndex(q.answer)) correct++; });
-    const percent = Math.round((correct / total) * 100);
+    const percent = total ? Math.round((correct / total) * 100) : 0;
     const elapsedSec = Math.max(1, Math.floor((Date.now() - state.quizStartTime) / 1000));
     const now = Date.now();
     const name = displayName();
@@ -1886,6 +1962,7 @@
     updateLocalProfileUI();
 
     document.getElementById('resReviewList').innerHTML = state.quizItems.map((q, idx) => {
+      const opts = Array.isArray(q.options) ? q.options : [];
       const rightIdx = resolveAnswerIndex(q.answer);
       const userIdx = state.quizAnswers[idx];
       const ok = userIdx === rightIdx;
@@ -1896,12 +1973,13 @@
             <span class="${ok ? 'text-emerald-600' : 'text-rose-600'}">${ok ? '✓ Correct' : '✕ Wrong'}</span>
           </div>
           <div class="text-sm font-bold">${esc(q.question)}</div>
-          <div class="text-xs text-slate-600 dark:text-slate-400">Your answer: <span class="font-semibold">${userIdx != null ? esc(q.options[userIdx]) : 'Not answered'}</span></div>
-          <div class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">Correct answer: ${esc(q.options[rightIdx])}</div>
+          <div class="text-xs text-slate-600 dark:text-slate-400">Your answer: <span class="font-semibold">${userIdx != null && opts[userIdx] != null ? esc(opts[userIdx]) : 'Not answered'}</span></div>
+          <div class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">Correct answer: ${opts[rightIdx] != null ? esc(opts[rightIdx]) : 'N/A'}</div>
           ${q.explanation ? `<div class="text-xs text-slate-500 pt-1 border-t border-slate-100 dark:border-slate-800">${esc(q.explanation)}</div>` : ''}
         </div>
       `;
     }).join('');
+    window.scrollTo(0, 0);
   }
 
   // ==================== PROTECTED DEVELOPER PHOTO VIEWER ====================
@@ -1919,12 +1997,12 @@
     };
     img.src = srcImg.getAttribute('src') || 'profile.jpg';
     modal.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+    updateBodyScrollLock();
     try { history.pushState({ tab: state.tab, devPhoto: true }, '', '#' + state.tab); } catch {}
   }
   function closeProtectedDevPhoto() {
     document.getElementById('devPhotoModal').classList.add('hidden');
-    document.body.style.overflow = '';
+    updateBodyScrollLock();
   }
   document.addEventListener('keyup', (e) => {
     if (e.key === 'PrintScreen' && !document.getElementById('devPhotoModal').classList.contains('hidden')) {
@@ -1973,13 +2051,22 @@
       return false;
     }
 
+    function resetPtr() {
+      pulling = false;
+      pullDist = 0;
+      startX = 0;
+      ptrEl.classList.remove('ptr-visible');
+      ptrEl.style.transform = 'translate3d(-50%, -60px, 0)';
+    }
+
     document.addEventListener('touchstart', (e) => {
       if (e.touches.length !== 1) return;
       if (isInteractiveOrOverlay(e.target)) { startX = 0; pulling = false; return; }
-      startX = e.touches[0].clientX;
+      const x = e.touches[0].clientX;
+      startX = (x >= 28 && x <= window.innerWidth - 28) ? x : 0;
       startY = e.touches[0].clientY;
       startTime = Date.now();
-      pulling = (window.scrollY <= 2);
+      pulling = (window.scrollY <= 1);
       pullDist = 0;
     }, { passive: true });
 
@@ -1987,8 +2074,8 @@
       if (!pulling || e.touches.length !== 1) return;
       const dy = e.touches[0].clientY - startY;
       const dx = Math.abs(e.touches[0].clientX - startX);
-      if (dy > 16 && dy > dx * 1.4 && window.scrollY <= 2) {
-        pullDist = Math.min(95, dy * 0.55);
+      if (dy > 24 && dy > dx * 1.8 && window.scrollY <= 1) {
+        pullDist = Math.min(95, (dy - 12) * 0.55);
         ptrEl.classList.add('ptr-visible');
         ptrEl.style.transform = `translate3d(-50%, ${Math.round(pullDist - 40)}px, 0)`;
         ptrSpinner.style.transform = `rotate(${Math.round(pullDist * 3.5)}deg)`;
@@ -1999,6 +2086,8 @@
         ptrEl.style.transform = 'translate3d(-50%, -60px, 0)';
       }
     }, { passive: true });
+
+    document.addEventListener('touchcancel', resetPtr, { passive: true });
 
     document.addEventListener('touchend', (e) => {
       // Pull-to-refresh release
@@ -2023,7 +2112,7 @@
         pulling = false;
       }
 
-      // Horizontal tab swipe (only on mobile screens < 768px)
+      // Horizontal tab swipe (only on mobile screens < 768px, away from Android edge-back zone)
       if (!startX || window.innerWidth >= 768 || !e.changedTouches.length) return;
       const dx = e.changedTouches[0].clientX - startX;
       const dy = e.changedTouches[0].clientY - startY;
