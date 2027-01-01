@@ -20,13 +20,6 @@
             display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
           },
           colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#4f46e5',
-              600: '#4338ca',
-              700: '#3730a3',
-            },
             ytred: '#FF0000'
           }
         }
@@ -35,61 +28,54 @@
   </script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
-    * { -webkit-tap-highlight-color: transparent; }
-    html, body { overscroll-behavior-y: contain; }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body { overscroll-behavior-y: contain; overflow-x: hidden; }
     body { font-family: 'Inter', system-ui, sans-serif; }
     h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; }
 
-    /* GPU-only 60fps Animations (zero layout thrash) */
     @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translate3d(0, 14px, 0); }
+      from { opacity: 0; transform: translate3d(0, 12px, 0); }
       to   { opacity: 1; transform: translate3d(0, 0, 0); }
     }
     @keyframes scalePop {
       0%   { transform: scale(1); }
-      45%  { transform: scale(1.28); }
+      45%  { transform: scale(1.26); }
       100% { transform: scale(1); }
     }
     @keyframes pulseDot {
       0%, 100% { transform: scale(1); opacity: 1; }
-      50%      { transform: scale(1.5); opacity: 0.45; }
+      50%      { transform: scale(1.45); opacity: 0.45; }
     }
     @keyframes ytRippleIn {
-      0%   { opacity: 0; transform: scale(0.75); }
+      0%   { opacity: 0; transform: scale(0.72); }
       25%  { opacity: 1; transform: scale(1); }
       80%  { opacity: 0.95; transform: scale(1.04); }
       100% { opacity: 0; transform: scale(1.1); }
     }
     @keyframes modalIn {
-      from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.97); }
+      from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.97); }
       to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
-    @keyframes shimmerBg {
-      0%   { transform: translateX(-100%); }
-      100% { transform: translateX(100%); }
-    }
 
-    .anim-view { animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .anim-card { animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .anim-view { animation: fadeSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .anim-card { animation: fadeSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .anim-modal { animation: modalIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .anim-like-pop { animation: scalePop 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+    .anim-like-pop { animation: scalePop 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
     .anim-pulse-dot { animation: pulseDot 1.6s ease-in-out infinite; }
     .anim-yt-ripple { animation: ytRippleIn 0.65s ease-out forwards; }
 
-    /* Hide scrollbar cleanly */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* YouTube Red Range Scrubber */
+    /* YouTube Red Scrubber */
     input[type="range"].yt-scrubber {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
       height: 4px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.35);
       outline: none;
       cursor: pointer;
     }
@@ -100,7 +86,7 @@
       height: 13px;
       border-radius: 999px;
       background: #FF0000;
-      box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.25);
+      box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.28);
       cursor: pointer;
     }
     input[type="range"].yt-scrubber::-moz-range-thumb {
@@ -112,33 +98,29 @@
       cursor: pointer;
     }
 
-    /* YouTube Docked Mini-Player Transitions */
+    /* YouTube Watch Shell — ALWAYS fixed so it NEVER adds blank scroll space */
     #ytWatchShell {
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      position: fixed;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
     }
     #ytWatchShell.yt-hidden {
-      pointer-events: none;
-      opacity: 0;
-      transform: translate3d(0, 100%, 0);
+      display: none !important;
     }
     #ytWatchShell.yt-expanded {
-      position: fixed;
       inset: 0;
       z-index: 60;
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
       display: flex;
       flex-direction: column;
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
     }
     #ytWatchShell.yt-mini {
-      position: fixed;
       left: 0;
       right: 0;
       bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      top: auto;
       z-index: 55;
-      height: 66px;
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
+      height: 68px;
       display: flex;
       flex-direction: row;
       align-items: center;
@@ -149,463 +131,593 @@
         left: auto;
         right: 20px;
         bottom: 20px;
-        width: 390px;
-        height: 76px;
-        border-radius: 14px;
+        width: 400px;
+        height: 78px;
+        border-radius: 16px;
         overflow: hidden;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
       }
+    }
+    #ytWatchShell.yt-expanded #ytPlayerOuter {
+      width: 100%;
+      background: #000;
+      flex-shrink: 0;
+    }
+    #ytWatchShell.yt-expanded #ytPlayerAspect {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      aspect-ratio: 16 / 9;
+      max-height: 54vh;
     }
     #ytWatchShell.yt-mini #ytDetailsScroll { display: none !important; }
     #ytWatchShell.yt-mini #ytPlayerOuter {
-      width: 118px;
+      width: 120px;
       height: 100%;
       flex-shrink: 0;
-      padding-top: 0 !important;
+      background: #000;
+    }
+    #ytWatchShell.yt-mini #ytPlayerAspect {
+      position: relative;
+      width: 100%;
+      height: 100%;
     }
     #ytWatchShell.yt-mini #ytControlsOverlay,
     #ytWatchShell.yt-mini #ytDoubleTapLayer { display: none !important; }
     #ytWatchShell.yt-mini #ytMiniMetaBar { display: flex !important; }
     #ytWatchShell.yt-expanded #ytMiniMetaBar { display: none !important; }
 
-    /* Protected Developer Photo Viewer */
-    .no-select-protect {
-      -webkit-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
-    }
-    @media print {
-      #devPhotoModal { display: none !important; }
-    }
+    .no-select-protect { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    @media print { #devPhotoModal { display: none !important; } }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen pb-24 md:pb-10 transition-colors duration-200">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
-  <!-- MAINTENANCE MODE OVERLAY -->
+  <!-- ==================== MANDATORY LOGIN / SIGN-UP GATE ==================== -->
+  <div id="authGateScreen" class="fixed inset-0 z-[90] bg-slate-950 text-white overflow-y-auto flex items-start justify-center px-4 py-8 sm:py-10">
+    <div class="w-full max-w-md my-auto space-y-5 anim-modal">
+      <!-- Brand Header -->
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-600 to-fuchsia-600 text-white font-display font-extrabold text-xl flex items-center justify-center shadow-lg shadow-indigo-500/30">HL</div>
+        <h1 id="gateAppName" class="text-2xl font-extrabold font-display tracking-tight">HSLC Learning Hub</h1>
+        <p class="text-xs text-slate-400">ASSEB Class 10 (2027) • Official Student Portal by Sabiha Farhin Laskar</p>
+      </div>
+
+      <!-- Auth Card -->
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-5">
+        <!-- Mode Switcher -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-950 border border-slate-800">
+          <button type="button" id="tabBtnSignUp" onclick="setAuthGateMode('signup')" class="py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">Create Account</button>
+          <button type="button" id="tabBtnSignIn" onclick="setAuthGateMode('signin')" class="py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">Sign In</button>
+        </div>
+
+        <!-- Continue with Google Button -->
+        <button type="button" onclick="startGoogleSignIn()" class="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm shadow-sm transition">
+          <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59a14.5 14.5 0 010-9.18l-7.98-6.19a24.01 24.01 0 000 21.56l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="flex items-center gap-3 text-[11px] text-slate-500">
+          <div class="flex-1 h-px bg-slate-800"></div>
+          <span>OR WITH EMAIL</span>
+          <div class="flex-1 h-px bg-slate-800"></div>
+        </div>
+
+        <!-- Error / Info Box -->
+        <div id="gateAlertBox" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs leading-relaxed"></div>
+
+        <!-- SIGN UP FORM (Full Name + Unique Username + Email + Password) -->
+        <form id="formGateSignUp" onsubmit="handleEmailSignUp(event)" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Full Name</label>
+            <input id="suFullName" type="text" required minlength="2" maxlength="50" placeholder="e.g. Aarav Das" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Unique Username</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-2.5 text-sm font-bold text-slate-500">@</span>
+              <input id="suUsername" type="text" required minlength="3" maxlength="20" oninput="checkUsernameLive('suUsername','suUsernameMsg','btnSuSubmit')" placeholder="aarav_2027" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div id="suUsernameMsg" class="text-[11px] font-semibold mt-1 text-slate-400">3–20 chars: lowercase letters, numbers, underscore.</div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Email Address</label>
+            <input id="suEmail" type="email" required placeholder="student@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Password</label>
+            <input id="suPassword" type="password" required minlength="6" placeholder="Minimum 6 characters" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button type="submit" id="btnSuSubmit" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-md shadow-indigo-600/25 disabled:opacity-50 transition">Create Student Account</button>
+        </form>
+
+        <!-- SIGN IN FORM (Email or @username + Password) -->
+        <form id="formGateSignIn" onsubmit="handleEmailSignIn(event)" class="hidden space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Email or @username</label>
+            <input id="siIdentifier" type="text" required placeholder="student@gmail.com or aarav_2027" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Password</label>
+            <input id="siPassword" type="password" required placeholder="Enter your password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button type="submit" id="btnSiSubmit" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-md shadow-indigo-600/25 transition">Sign In to Portal</button>
+        </form>
+      </div>
+
+      <p class="text-center text-[11px] text-slate-500">Your Name, @username &amp; Email are saved securely for your official Mock Test scorecards.</p>
+    </div>
+  </div>
+
+  <!-- ==================== GOOGLE ONBOARDING (NAME + UNIQUE USERNAME) ==================== -->
+  <div id="onboardingModal" class="hidden fixed inset-0 z-[95] bg-slate-950/95 text-white flex items-center justify-center p-4">
+    <form onsubmit="saveGoogleOnboarding(event)" class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-5 shadow-2xl anim-modal">
+      <div class="text-center">
+        <img id="onboardAvatar" src="" alt="Avatar" class="w-16 h-16 mx-auto rounded-full object-cover ring-2 ring-indigo-500 mb-3 bg-indigo-600" />
+        <h3 class="text-xl font-extrabold font-display">Finish Your Student Profile</h3>
+        <p id="onboardEmailLabel" class="text-xs text-indigo-400 font-semibold mt-1"></p>
+      </div>
+      <div class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Full Name</label>
+          <input id="onboardFullName" type="text" required minlength="2" maxlength="50" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Choose Unique Username</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-2.5 text-sm font-bold text-slate-500">@</span>
+            <input id="onboardUsername" type="text" required minlength="3" maxlength="20" oninput="checkUsernameLive('onboardUsername','onboardUsernameMsg','btnSaveOnboarding')" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div id="onboardUsernameMsg" class="text-[11px] font-semibold mt-1 text-slate-400">Checking availability...</div>
+        </div>
+      </div>
+      <button type="submit" id="btnSaveOnboarding" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm disabled:opacity-50 transition">Complete Registration</button>
+    </form>
+  </div>
+
+  <!-- MAINTENANCE OVERLAY -->
   <div id="maintenanceOverlay" class="hidden fixed inset-0 z-[100] bg-slate-950 text-white flex items-center justify-center p-6 text-center">
     <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-8 anim-modal">
-      <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center mb-5">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
-      </div>
       <h2 class="text-2xl font-extrabold font-display mb-2">Portal Under Maintenance</h2>
-      <p id="maintenanceText" class="text-sm text-slate-300 leading-relaxed mb-6">We are updating study materials for HSLC 2027. Please check back in a few minutes.</p>
-      <a href="https://wa.me/916000622706" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition">Contact Educator on WhatsApp</a>
+      <p id="maintenanceText" class="text-sm text-slate-300 leading-relaxed mb-6">We are updating study materials for HSLC 2027. Please check back soon.</p>
+      <a href="https://wa.me/916000622706" target="_blank" rel="noopener" class="inline-flex px-5 py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm">Contact Educator</a>
     </div>
   </div>
 
   <!-- BANNED USER OVERLAY -->
-  <div id="bannedOverlay" class="hidden fixed inset-0 z-[95] bg-slate-950 text-white flex items-center justify-center p-6 text-center">
+  <div id="bannedOverlay" class="hidden fixed inset-0 z-[98] bg-slate-950 text-white flex items-center justify-center p-6 text-center">
     <div class="max-w-md w-full bg-slate-900 border border-rose-500/40 rounded-3xl p-8 anim-modal">
-      <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center mb-5">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-12.728 12.728M5.636 5.636l12.728 12.728"/></svg>
-      </div>
-      <h2 class="text-2xl font-extrabold font-display mb-2">Account Restricted</h2>
-      <p id="bannedReason" class="text-sm text-slate-300 leading-relaxed mb-6">Your access has been paused by the administrator. Please contact Sabiha Farhin Laskar if you think this is a mistake.</p>
+      <h2 class="text-2xl font-extrabold font-display text-rose-400 mb-2">Account Restricted</h2>
+      <p id="bannedReason" class="text-sm text-slate-300 leading-relaxed mb-6">Your access has been paused by the administrator. Please contact Sabiha Farhin Laskar.</p>
       <div class="flex flex-col sm:flex-row gap-3 justify-center">
-        <a href="https://wa.me/916000622706" target="_blank" rel="noopener" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold">WhatsApp Educator</a>
-        <button type="button" onclick="signOutUser()" class="px-5 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-sm font-semibold">Sign Out</button>
+        <a href="https://wa.me/916000622706" target="_blank" rel="noopener" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold">WhatsApp Educator</a>
+        <button type="button" onclick="signOutUser()" class="px-5 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-sm font-bold">Sign Out</button>
       </div>
     </div>
   </div>
 
-  <!-- STICKY TOP NAVBAR -->
-  <header class="sticky top-0 z-40 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800">
-    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-      <!-- Brand -->
-      <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 min-w-0 text-left group">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-extrabold font-display text-sm flex items-center justify-center shadow-sm flex-shrink-0">HL</div>
-        <div class="min-w-0">
-          <div id="navAppName" class="font-display font-extrabold text-sm sm:text-base tracking-tight truncate leading-tight">HSLC Learning Hub</div>
-          <div class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 truncate">ASSEB Class 10 • 2027</div>
+  <!-- ==================== MAIN APP SHELL (SHOWN AFTER LOGIN) ==================== -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col pb-20 md:pb-8">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800">
+      <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 min-w-0 text-left">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-extrabold font-display text-sm flex items-center justify-center shadow-sm flex-shrink-0">HL</div>
+          <div class="min-w-0">
+            <div id="navAppName" class="font-display font-extrabold text-sm sm:text-base tracking-tight truncate leading-tight">HSLC Learning Hub</div>
+            <div class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 truncate">ASSEB Class 10 • 2027</div>
+          </div>
+        </button>
+
+        <!-- Desktop Pill Nav -->
+        <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-full">
+          <button type="button" data-nav="home" onclick="navigateTo('home')" class="desk-nav px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Home</button>
+          <button type="button" data-nav="videos" onclick="navigateTo('videos')" class="desk-nav px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Videos</button>
+          <button type="button" data-nav="ebooks" onclick="navigateTo('ebooks')" class="desk-nav px-3.5 py-1.5 rounded-full text-xs font-semibold transition">eBooks</button>
+          <button type="button" data-nav="mock" onclick="navigateTo('mock')" class="desk-nav px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Mock Tests</button>
+          <button type="button" data-nav="contact" onclick="navigateTo('contact')" class="desk-nav px-3.5 py-1.5 rounded-full text-xs font-semibold transition">More</button>
+        </nav>
+
+        <!-- Theme + Refresh + Profile -->
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button type="button" onclick="syncAllData(true)" title="Refresh live data" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </button>
+          <button type="button" onclick="toggleTheme()" aria-label="Toggle theme" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+            <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
+          </button>
+          <button type="button" onclick="openProfileModal()" class="relative flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-indigo-50 dark:bg-slate-800 border border-indigo-200/80 dark:border-slate-700 hover:border-indigo-400 transition">
+            <img id="hdrAvatar" src="" alt="Avatar" class="w-7 h-7 rounded-full object-cover bg-indigo-600" />
+            <span id="hdrUsername" class="text-xs font-bold max-w-[90px] truncate">@student</span>
+            <span id="hdrMsgDot" class="hidden absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900 anim-pulse-dot"></span>
+          </button>
         </div>
-      </button>
-
-      <!-- Desktop Pill Nav -->
-      <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-full">
-        <button type="button" data-nav="home" onclick="navigateTo('home')" class="desk-nav px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Home</button>
-        <button type="button" data-nav="videos" onclick="navigateTo('videos')" class="desk-nav px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Videos</button>
-        <button type="button" data-nav="ebooks" onclick="navigateTo('ebooks')" class="desk-nav px-3.5 py-1.5 rounded-full text-xs font-semibold transition">eBooks</button>
-        <button type="button" data-nav="mock" onclick="navigateTo('mock')" class="desk-nav px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Mock Tests</button>
-        <button type="button" data-nav="contact" onclick="navigateTo('contact')" class="desk-nav px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Contact</button>
-      </nav>
-
-      <!-- Right Actions: Theme + Auth -->
-      <div class="flex items-center gap-2 flex-shrink-0">
-        <button type="button" onclick="toggleTheme()" aria-label="Toggle theme" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-          <svg id="iconSun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
-          <svg id="iconMoon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
-        </button>
-
-        <!-- Sign In Button (Logged Out) -->
-        <button type="button" id="btnHeaderSignIn" onclick="openAuthModal()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
-          <svg class="w-4 h-4 bg-white rounded-full p-0.5 flex-shrink-0" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59a14.5 14.5 0 010-9.18l-7.98-6.19a24.01 24.01 0 000 21.56l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-          <span>Sign In</span>
-        </button>
-
-        <!-- User Pill (Logged In) -->
-        <button type="button" id="btnHeaderProfile" onclick="openProfileModal()" class="hidden relative flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition">
-          <img id="hdrAvatar" src="" alt="Avatar" class="w-7 h-7 rounded-full object-cover bg-indigo-600 text-white" />
-          <span id="hdrUsername" class="text-xs font-bold max-w-[92px] truncate">@student</span>
-          <span id="hdrMsgDot" class="hidden absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900 anim-pulse-dot"></span>
-        </button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- PERSONAL MESSAGE BANNER FROM ADMIN -->
-  <div id="personalMsgBanner" class="hidden max-w-6xl mx-auto px-4 pt-3">
-    <div class="rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white p-4 flex items-start justify-between gap-3 shadow-md anim-card">
-      <div class="flex items-start gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-        </div>
+    <!-- Personal Message Banner from Admin -->
+    <div id="personalMsgBanner" class="hidden max-w-6xl w-full mx-auto px-4 pt-3">
+      <div class="rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white p-4 flex items-start justify-between gap-3 shadow-md anim-card">
         <div class="min-w-0">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-100">Personal Message from Educator</div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-100">Personal Message from Educator</div>
           <p id="personalMsgText" class="text-sm font-medium mt-0.5 leading-snug"></p>
         </div>
+        <button type="button" onclick="markPersonalMsgRead()" class="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-bold flex-shrink-0">Dismiss</button>
       </div>
-      <button type="button" onclick="markPersonalMsgRead()" class="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-bold flex-shrink-0 transition">Dismiss</button>
     </div>
-  </div>
 
-  <!-- MAIN CONTENT -->
-  <main class="max-w-6xl mx-auto px-4 pt-5 pb-8">
+    <!-- MAIN CONTENT -->
+    <main class="max-w-6xl w-full mx-auto px-4 pt-5 pb-8 flex-1">
 
-    <!-- ==================== HOME TAB ==================== -->
-    <section id="tab-home" class="tab-view anim-view space-y-6">
-      <!-- Hero Banner -->
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 shadow-lg">
-        <div class="relative z-10 max-w-2xl">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold tracking-wide text-indigo-200 mb-3">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 anim-pulse-dot"></span>
-            <span id="heroBadgeText">ASSEB HSLC 2027 • Live Learning Portal</span>
+      <!-- ==================== HOME TAB ==================== -->
+      <section id="tab-home" class="tab-view anim-view space-y-6">
+        <!-- Student Greeting + Hero -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 text-white p-6 sm:p-8 shadow-lg">
+          <div class="max-w-2xl space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-indigo-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 anim-pulse-dot"></span>
+              <span id="heroBadgeText">ASSEB HSLC 2027 • Live Learning Portal</span>
+            </div>
+            <div id="homeWelcomeLine" class="text-xs sm:text-sm font-semibold text-indigo-300"></div>
+            <h1 id="heroTitleText" class="text-2xl sm:text-4xl font-extrabold font-display tracking-tight leading-tight">Master Class 10 with Clarity &amp; Confidence</h1>
+            <p id="heroSubtitleText" class="text-sm text-slate-300 leading-relaxed">Watch HD video lectures, read exam-ready eBooks, attempt subject-wise MCQ mock tests, and stay updated with live notices.</p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button type="button" onclick="navigateTo('videos')" class="px-5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-sm shadow-sm transition">Watch Lectures</button>
+              <button type="button" onclick="navigateTo('mock')" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold text-sm transition">Take Mock Test</button>
+            </div>
           </div>
-          <h1 id="heroTitleText" class="text-2xl sm:text-4xl font-extrabold font-display tracking-tight leading-tight">Master Class 10 with Clarity &amp; Confidence</h1>
-          <p id="heroSubtitleText" class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">Watch HD video lectures, read exam-ready eBooks, attempt subject-wise MCQ mock tests, and stay updated with live notices.</p>
-          <div class="flex flex-wrap items-center gap-3 mt-5">
-            <button type="button" onclick="navigateTo('videos')" class="px-5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-sm shadow-sm transition">Watch Lectures</button>
-            <button type="button" onclick="navigateTo('mock')" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold text-sm transition">Take Mock Test</button>
+          <div class="grid grid-cols-3 gap-3 mt-6 pt-5 border-t border-white/10 max-w-md">
+            <div>
+              <div id="statHomeVideos" class="text-xl sm:text-2xl font-extrabold font-display">0</div>
+              <div class="text-[11px] text-slate-400 font-medium">Lectures</div>
+            </div>
+            <div>
+              <div id="statHomeEbooks" class="text-xl sm:text-2xl font-extrabold font-display">0</div>
+              <div class="text-[11px] text-slate-400 font-medium">PDF eBooks</div>
+            </div>
+            <div>
+              <div id="statHomeMcqs" class="text-xl sm:text-2xl font-extrabold font-display">0</div>
+              <div class="text-[11px] text-slate-400 font-medium">Mock MCQs</div>
+            </div>
           </div>
         </div>
-        <!-- Live Counters -->
-        <div class="relative z-10 grid grid-cols-3 gap-3 mt-6 pt-5 border-t border-white/10 max-w-lg">
-          <div>
-            <div id="statHomeVideos" class="text-xl sm:text-2xl font-extrabold font-display">0</div>
-            <div class="text-[11px] text-slate-400 font-medium">Video Classes</div>
-          </div>
-          <div>
-            <div id="statHomeEbooks" class="text-xl sm:text-2xl font-extrabold font-display">0</div>
-            <div class="text-[11px] text-slate-400 font-medium">PDF eBooks</div>
-          </div>
-          <div>
-            <div id="statHomeMcqs" class="text-xl sm:text-2xl font-extrabold font-display">0</div>
-            <div class="text-[11px] text-slate-400 font-medium">Mock MCQs</div>
-          </div>
-        </div>
-      </div>
 
-      <!-- IMPORTANT NOTICES BOARD -->
-      <div id="noticesSection" class="space-y-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 anim-pulse-dot"></span>
-            <h2 class="text-lg font-extrabold font-display">Important Notices</h2>
+        <!-- IMPORTANT NOTICES -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 anim-pulse-dot"></span>
+              <h2 class="text-lg font-extrabold font-display">Important Notices</h2>
+            </div>
+            <span id="noticeCountBadge" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Live</span>
           </div>
-          <span id="noticeCountBadge" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Live updates</span>
+          <div id="noticesList" class="grid gap-3 sm:grid-cols-2"></div>
         </div>
-        <div id="noticesList" class="grid gap-3 sm:grid-cols-2"></div>
-      </div>
 
-      <!-- QUICK ACCESS CARDS -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <button type="button" onclick="navigateTo('videos')" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left hover:border-indigo-400 transition group">
-          <div class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-3">
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <!-- QUICK ACCESS -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <button type="button" onclick="navigateTo('videos')" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left hover:border-indigo-400 shadow-sm transition">
+            <div class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <div class="font-bold text-sm">Video Classes</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Mini-player &amp; 10s seek</div>
+          </button>
+          <button type="button" onclick="navigateTo('mock')" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left hover:border-indigo-400 shadow-sm transition">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div class="font-bold text-sm">Subject Tests</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Official scorecard</div>
+          </button>
+          <button type="button" onclick="navigateTo('ebooks')" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left hover:border-indigo-400 shadow-sm transition">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            </div>
+            <div class="font-bold text-sm">PDF eBooks</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">In-app reader</div>
+          </button>
+          <button type="button" onclick="navigateTo('contact')" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left hover:border-indigo-400 shadow-sm transition">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+            </div>
+            <div class="font-bold text-sm">Educator Desk</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Doubts &amp; contact</div>
+          </button>
+        </div>
+
+        <!-- LATEST VIDEOS -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold font-display">Latest Video Lectures</h2>
+            <button type="button" onclick="navigateTo('videos')" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">View All</button>
           </div>
-          <div class="font-bold text-sm">Video Classes</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">YouTube-style player</div>
-        </button>
-        <button type="button" onclick="navigateTo('mock')" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left hover:border-indigo-400 transition group">
-          <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          </div>
-          <div class="font-bold text-sm">Subject Tests</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Scorecard &amp; review</div>
-        </button>
-        <button type="button" onclick="navigateTo('ebooks')" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left hover:border-indigo-400 transition group">
-          <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-          </div>
-          <div class="font-bold text-sm">PDF eBooks</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Built-in reader</div>
-        </button>
-        <button type="button" onclick="navigateTo('contact')" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left hover:border-indigo-400 transition group">
-          <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-3">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-          </div>
-          <div class="font-bold text-sm">Educator Desk</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Doubts &amp; guidance</div>
-        </button>
-      </div>
-
-      <!-- LATEST VIDEOS PREVIEW -->
-      <div class="space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-lg font-extrabold font-display">Latest Video Lectures</h2>
-          <button type="button" onclick="navigateTo('videos')" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">View All</button>
+          <div id="homeLatestVideos" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
         </div>
-        <div id="homeLatestVideos" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ==================== VIDEOS TAB ==================== -->
-    <section id="tab-videos" class="tab-view hidden anim-view space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-2xl font-extrabold font-display">Video Lectures</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Double-tap left/right to seek 10s, minimize to browse, like &amp; comment.</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <input id="videoSearchInput" type="search" oninput="renderVideos()" placeholder="Search lectures..." class="w-full sm:w-56 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-      </div>
-      <div id="videoSubjectChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-      <div id="videosGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
-    </section>
-
-    <!-- ==================== EBOOKS TAB ==================== -->
-    <section id="tab-ebooks" class="tab-view hidden anim-view space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-2xl font-extrabold font-display">Study Notes &amp; eBooks</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Read chapter-wise PDFs directly inside the built-in viewer.</p>
-        </div>
-        <input id="ebookSearchInput" type="search" oninput="renderEbooks()" placeholder="Search PDFs..." class="w-full sm:w-56 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-      </div>
-      <div id="ebookSubjectChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-      <div id="ebooksGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
-    </section>
-
-    <!-- ==================== MOCK TESTS TAB (SUBJECT-WISE) ==================== -->
-    <section id="tab-mock" class="tab-view hidden anim-view space-y-6">
-      <!-- Subject Selection Screen -->
-      <div id="mockSubjectsView" class="space-y-5">
+      <!-- ==================== VIDEOS TAB ==================== -->
+      <section id="tab-videos" class="tab-view hidden anim-view space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-2xl font-extrabold font-display">Subject-Wise Mock Tests</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Choose a subject below. Your verified name &amp; @username appear on your result scorecard.</p>
+            <h2 class="text-2xl font-extrabold font-display">Video Lectures</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Double-tap left/right for 10s seek, minimize to browse, like &amp; comment.</p>
           </div>
-          <div id="mockAuthBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold"></div>
+          <input id="videoSearchInput" type="search" oninput="renderVideos()" placeholder="Search lectures..." class="w-full sm:w-60 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
-        <div id="mockSubjectsGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+        <div id="videoSubjectChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="videosGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </section>
 
-        <!-- Student Past Results -->
-        <div id="myResultsSection" class="hidden space-y-3 pt-2">
-          <h3 class="text-base font-extrabold font-display">My Recent Results</h3>
-          <div id="myResultsList" class="grid gap-3 sm:grid-cols-2"></div>
-        </div>
-      </div>
-
-      <!-- Active Quiz Runner -->
-      <div id="mockQuizView" class="hidden max-w-3xl mx-auto space-y-4">
-        <div class="flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+      <!-- ==================== EBOOKS TAB ==================== -->
+      <section id="tab-ebooks" class="tab-view hidden anim-view space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div id="quizSubjectLabel" class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Subject</div>
-            <div id="quizProgressLabel" class="text-sm font-extrabold font-display mt-0.5">Question 1 of 45</div>
+            <h2 class="text-2xl font-extrabold font-display">Study Notes &amp; eBooks</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Open chapter-wise PDFs inside the built-in reader.</p>
           </div>
-          <div class="flex items-center gap-3">
-            <div id="quizTimer" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-xs font-bold">00:00</div>
-            <button type="button" onclick="exitQuiz()" class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold">Exit</button>
-          </div>
+          <input id="ebookSearchInput" type="search" oninput="renderEbooks()" placeholder="Search PDFs..." class="w-full sm:w-60 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
-        <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-          <div id="quizProgressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
-        </div>
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 space-y-5 shadow-sm">
-          <div id="quizChapterPill" class="inline-block px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-600 dark:text-slate-300"></div>
-          <h3 id="quizQuestionText" class="text-base sm:text-lg font-bold leading-relaxed"></h3>
-          <div id="quizOptionsBox" class="space-y-2.5"></div>
-          <div id="quizExplanationBox" class="hidden rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 p-4 text-xs sm:text-sm text-indigo-900 dark:text-indigo-200"></div>
-          <div class="flex items-center justify-between pt-2">
-            <button type="button" id="btnQuizPrev" onclick="prevQuizQuestion()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold disabled:opacity-40">Previous</button>
-            <button type="button" id="btnQuizNext" onclick="nextQuizQuestion()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">Next Question</button>
-          </div>
-        </div>
-      </div>
+        <div id="ebookSubjectChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="ebooksGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </section>
 
-      <!-- Official Result Scorecard -->
-      <div id="mockResultView" class="hidden max-w-2xl mx-auto space-y-5 anim-modal">
-        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-lg">
-          <div class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white p-6 text-center">
-            <div class="text-[11px] font-bold uppercase tracking-widest text-indigo-100">HSLC Learning Hub • Official Result</div>
-            <h3 id="resSubjectTitle" class="text-2xl font-extrabold font-display mt-1">Social Science Mock Test</h3>
-          </div>
-          <div class="p-6 space-y-6">
-            <!-- Student Identity Strip -->
-            <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700">
-              <img id="resStudentAvatar" src="" alt="Student" class="w-12 h-12 rounded-full object-cover bg-indigo-600 flex-shrink-0" />
-              <div class="min-w-0 flex-1">
-                <div id="resStudentName" class="font-extrabold text-base truncate">Student Name</div>
-                <div id="resStudentHandle" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 truncate">@username</div>
-              </div>
-              <div id="resDateStamp" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 text-right"></div>
-            </div>
-
-            <!-- Score Ring & Breakdown -->
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
-              <div class="relative w-32 h-32 flex items-center justify-center">
-                <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
-                  <circle cx="60" cy="60" r="52" stroke="currentColor" stroke-width="10" fill="none" class="text-slate-200 dark:text-slate-800" />
-                  <circle id="resScoreRing" cx="60" cy="60" r="52" stroke="#4f46e5" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition: stroke-dashoffset 0.9s cubic-bezier(0.22,1,0.36,1)" />
-                </svg>
-                <div class="absolute inset-0 flex flex-col items-center justify-center">
-                  <div id="resPercent" class="text-2xl font-extrabold font-display">0%</div>
-                  <div id="resMarks" class="text-xs font-bold text-slate-500">0 / 0</div>
-                </div>
-              </div>
-              <div class="grid grid-cols-3 gap-3 text-center w-full sm:w-auto">
-                <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10">
-                  <div id="resCorrect" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">0</div>
-                  <div class="text-[11px] font-semibold text-slate-500">Correct</div>
-                </div>
-                <div class="p-3 rounded-2xl bg-rose-50 dark:bg-rose-500/10">
-                  <div id="resWrong" class="text-lg font-extrabold text-rose-600 dark:text-rose-400">0</div>
-                  <div class="text-[11px] font-semibold text-slate-500">Wrong</div>
-                </div>
-                <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800">
-                  <div id="resTime" class="text-lg font-extrabold">0m</div>
-                  <div class="text-[11px] font-semibold text-slate-500">Time</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap gap-3 justify-center pt-2">
-              <button type="button" onclick="showMockSubjects()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">All Subjects</button>
-              <button type="button" onclick="retakeCurrentSubject()" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Retake Test</button>
-            </div>
-          </div>
-        </div>
-        <!-- Answer Review -->
-        <div id="resReviewList" class="space-y-3"></div>
-      </div>
-    </section>
-
-    <!-- ==================== CONTACT & ABOUT TAB ==================== -->
-    <section id="tab-contact" class="tab-view hidden anim-view space-y-6">
-      <div class="grid gap-5 md:grid-cols-2">
-        <!-- Educator Card -->
-        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-          <div class="flex items-center gap-3.5">
-            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-display font-extrabold text-xl flex items-center justify-center shadow-sm">SF</div>
+      <!-- ==================== SUBJECT-WISE MOCK TESTS TAB ==================== -->
+      <section id="tab-mock" class="tab-view hidden anim-view space-y-6">
+        <div id="mockSubjectsView" class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Lead Educator &amp; Founder</div>
-              <h3 id="contactEduName" class="text-xl font-extrabold font-display">Sabiha Farhin Laskar</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">ASSEB Class 10 • HSLC 2027 Mentor</p>
+              <h2 class="text-2xl font-extrabold font-display">Subject-Wise Mock Tests</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Every subject has its own separate test. Results show your verified name, @username &amp; email.</p>
             </div>
+            <div id="mockAuthBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold"></div>
           </div>
-          <div class="grid gap-2.5 pt-1">
-            <a id="linkEduPhone" href="tel:+916000622706" class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition">
-              <span class="text-sm font-semibold">Call: +91 60006 22706</span>
-              <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">Call →</span>
-            </a>
-            <a id="linkEduWa" href="https://wa.me/916000622706" target="_blank" rel="noopener" class="flex items-center justify-between p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition">
-              <span class="text-sm font-semibold">WhatsApp: +91 60006 22706</span>
-              <span class="text-xs font-bold">Chat →</span>
-            </a>
-            <a id="linkEduIg" href="https://instagram.com/sabihafarhin" target="_blank" rel="noopener" class="flex items-center justify-between p-3.5 rounded-2xl bg-pink-50 dark:bg-pink-500/10 text-pink-800 dark:text-pink-300 hover:bg-pink-100 dark:hover:bg-pink-500/20 transition">
-              <span class="text-sm font-semibold">Instagram: @sabihafarhin</span>
-              <span class="text-xs font-bold">Follow →</span>
-            </a>
-            <a id="linkEduEmail" href="mailto:mim.laskar.140@gmail.com" class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition">
-              <span class="text-sm font-semibold truncate">Email: mim.laskar.140@gmail.com</span>
-              <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">Mail →</span>
-            </a>
+          <div id="mockSubjectsGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+          <div id="myResultsSection" class="hidden space-y-3 pt-2">
+            <h3 class="text-base font-extrabold font-display">My Recent Results</h3>
+            <div id="myResultsList" class="grid gap-3 sm:grid-cols-2"></div>
           </div>
         </div>
 
-        <!-- Developer Credit & Protected Avatar Card -->
-        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between space-y-5">
-          <div class="space-y-4">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">App Information</div>
-            <div class="flex items-center gap-4">
-              <button type="button" onclick="openProtectedDevPhoto()" aria-label="View developer photo" class="relative group flex-shrink-0 focus:outline-none">
-                <img id="devThumbImg" src="profile.jpg" alt="Saidul Laskar" onerror="this.style.display='none';document.getElementById('devFallbackMono').classList.remove('hidden');" class="w-16 h-16 md:w-[72px] md:h-[72px] rounded-full object-cover ring-2 ring-indigo-500/60 group-hover:ring-indigo-500 transition shadow-sm" />
-                <div id="devFallbackMono" class="hidden w-16 h-16 md:w-[72px] md:h-[72px] rounded-full bg-indigo-600 text-white font-display font-extrabold text-lg flex items-center justify-center ring-2 ring-indigo-400">SL</div>
-              </button>
-              <div class="min-w-0">
-                <div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Developed by</div>
-                <h3 class="text-lg font-extrabold font-display">Saidul Laskar</h3>
-                <a href="mailto:Kl733993@gmail.com" class="text-xs text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 break-all">Kl733993@gmail.com</a>
-                <div class="text-[11px] text-slate-400 mt-1">Tap photo to view (Protected)</div>
-              </div>
+        <!-- Quiz Runner -->
+        <div id="mockQuizView" class="hidden max-w-3xl mx-auto space-y-4">
+          <div class="flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <div>
+              <div id="quizSubjectLabel" class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Subject</div>
+              <div id="quizProgressLabel" class="text-sm font-extrabold font-display mt-0.5">Question 1</div>
             </div>
-            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Built for fast, smooth Android &amp; desktop study with live cloud updates, YouTube-style lecture playback, built-in PDF reading, and verified subject-wise mock tests.</p>
+            <div class="flex items-center gap-2.5">
+              <div id="quizTimer" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-xs font-bold">0:00</div>
+              <button type="button" onclick="exitQuiz()" class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold">Exit</button>
+            </div>
           </div>
-          <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
-            <span>© 2027 HSLC Learning Hub</span>
-            <span>Sabiha Farhin Laskar</span>
+          <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div id="quizProgressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width:0%"></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 space-y-5 shadow-sm">
+            <div id="quizChapterPill" class="inline-block px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-600 dark:text-slate-300"></div>
+            <h3 id="quizQuestionText" class="text-base sm:text-lg font-bold leading-relaxed"></h3>
+            <div id="quizOptionsBox" class="space-y-2.5"></div>
+            <div class="flex items-center justify-between pt-2">
+              <button type="button" id="btnQuizPrev" onclick="prevQuizQuestion()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold disabled:opacity-40">Previous</button>
+              <button type="button" id="btnQuizNext" onclick="nextQuizQuestion()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">Next Question</button>
+            </div>
           </div>
         </div>
+
+        <!-- Official Result Scorecard -->
+        <div id="mockResultView" class="hidden max-w-2xl mx-auto space-y-5 anim-modal">
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-lg">
+            <div class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white p-6 text-center">
+              <div class="text-[11px] font-bold uppercase tracking-widest text-indigo-100">HSLC Learning Hub • Official Result</div>
+              <h3 id="resSubjectTitle" class="text-2xl font-extrabold font-display mt-1">Mock Test Result</h3>
+            </div>
+            <div class="p-6 space-y-6">
+              <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700">
+                <img id="resStudentAvatar" src="" alt="Student" class="w-12 h-12 rounded-full object-cover bg-indigo-600 flex-shrink-0" />
+                <div class="min-w-0 flex-1">
+                  <div id="resStudentName" class="font-extrabold text-base truncate"></div>
+                  <div id="resStudentHandle" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 truncate"></div>
+                  <div id="resStudentEmail" class="text-[11px] text-slate-500 truncate"></div>
+                </div>
+                <div id="resDateStamp" class="text-[11px] font-medium text-slate-500 text-right"></div>
+              </div>
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+                <div class="relative w-32 h-32 flex items-center justify-center">
+                  <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="52" stroke="currentColor" stroke-width="10" fill="none" class="text-slate-200 dark:text-slate-800" />
+                    <circle id="resScoreRing" cx="60" cy="60" r="52" stroke="#4f46e5" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition: stroke-dashoffset 0.85s cubic-bezier(0.22,1,0.36,1)" />
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <div id="resPercent" class="text-2xl font-extrabold font-display">0%</div>
+                    <div id="resMarks" class="text-xs font-bold text-slate-500">0 / 0</div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3 text-center w-full sm:w-auto">
+                  <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10">
+                    <div id="resCorrect" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">0</div>
+                    <div class="text-[11px] font-semibold text-slate-500">Correct</div>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-rose-50 dark:bg-rose-500/10">
+                    <div id="resWrong" class="text-lg font-extrabold text-rose-600 dark:text-rose-400">0</div>
+                    <div class="text-[11px] font-semibold text-slate-500">Wrong</div>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800">
+                    <div id="resTime" class="text-lg font-extrabold">0:00</div>
+                    <div class="text-[11px] font-semibold text-slate-500">Time</div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-3 justify-center">
+                <button type="button" onclick="showMockSubjects()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">All Subjects</button>
+                <button type="button" onclick="retakeCurrentSubject()" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Retake Test</button>
+              </div>
+            </div>
+          </div>
+          <div id="resReviewList" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== MORE / CONTACT TAB ==================== -->
+      <section id="tab-contact" class="tab-view hidden anim-view space-y-5">
+        <!-- Logged-in Student Info Card -->
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <img id="moreAvatar" src="" alt="Avatar" class="w-12 h-12 rounded-full object-cover ring-2 ring-indigo-500 bg-indigo-600 flex-shrink-0" />
+            <div class="min-w-0">
+              <div id="moreFullName" class="font-extrabold text-base truncate">Student</div>
+              <div id="moreUsername" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 truncate">@username</div>
+              <div id="moreEmail" class="text-xs text-slate-500 truncate">email@example.com</div>
+            </div>
+          </div>
+          <button type="button" onclick="signOutUser()" class="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold">Sign Out</button>
+        </div>
+
+        <div class="grid gap-5 md:grid-cols-2">
+          <!-- Educator Contact Card -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-sm">
+            <div class="flex items-center gap-3.5">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-display font-extrabold text-xl flex items-center justify-center shadow-sm">SF</div>
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Lead Educator &amp; Founder</div>
+                <h3 id="contactEduName" class="text-xl font-extrabold font-display">Sabiha Farhin Laskar</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">ASSEB Class 10 • HSLC 2027 Mentor</p>
+              </div>
+            </div>
+            <div class="grid gap-2.5">
+              <a id="linkEduPhone" href="tel:+916000622706" class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition">
+                <span class="text-sm font-semibold">Call: +91 60006 22706</span>
+                <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">Call →</span>
+              </a>
+              <a id="linkEduWa" href="https://wa.me/916000622706" target="_blank" rel="noopener" class="flex items-center justify-between p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition">
+                <span class="text-sm font-semibold">WhatsApp: +91 60006 22706</span>
+                <span class="text-xs font-bold">Chat →</span>
+              </a>
+              <a id="linkEduIg" href="https://instagram.com/sabihafarhin" target="_blank" rel="noopener" class="flex items-center justify-between p-3.5 rounded-2xl bg-pink-50 dark:bg-pink-500/10 text-pink-800 dark:text-pink-300 hover:bg-pink-100 dark:hover:bg-pink-500/20 transition">
+                <span class="text-sm font-semibold">Instagram: @sabihafarhin</span>
+                <span class="text-xs font-bold">Follow →</span>
+              </a>
+              <a id="linkEduEmail" href="mailto:mim.laskar.140@gmail.com" class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition">
+                <span class="text-sm font-semibold truncate">Email: mim.laskar.140@gmail.com</span>
+                <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">Mail →</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Developer Credit Card -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between space-y-5 shadow-sm">
+            <div class="space-y-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">App Information</div>
+              <div class="flex items-center gap-4">
+                <button type="button" onclick="openProtectedDevPhoto()" aria-label="View developer photo" class="relative group flex-shrink-0 focus:outline-none">
+                  <img id="devThumbImg" src="profile.jpg" alt="Saidul Laskar" onerror="this.style.display='none';document.getElementById('devFallbackMono').classList.remove('hidden');" class="w-16 h-16 md:w-[72px] md:h-[72px] rounded-full object-cover ring-2 ring-indigo-500/60 group-hover:ring-indigo-500 transition shadow-sm" />
+                  <div id="devFallbackMono" class="hidden w-16 h-16 md:w-[72px] md:h-[72px] rounded-full bg-indigo-600 text-white font-display font-extrabold text-lg flex items-center justify-center ring-2 ring-indigo-400">SL</div>
+                </button>
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Developed by</div>
+                  <h3 class="text-lg font-extrabold font-display">Saidul Laskar</h3>
+                  <a href="mailto:Kl733993@gmail.com" class="text-xs text-slate-500 dark:text-slate-400 hover:text-indigo-600 break-all">Kl733993@gmail.com</a>
+                  <div class="text-[11px] text-slate-400 mt-1">Tap photo to view (Protected)</div>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Designed for fast, glitch-free Android &amp; desktop learning with YouTube-style video lectures, built-in PDF reading, live notices, and verified subject-wise mock tests.</p>
+            </div>
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+              <span>© 2027 HSLC Learning Hub</span>
+              <span>Sabiha Farhin Laskar</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 pb-[env(safe-area-inset-bottom)]">
+      <div class="grid grid-cols-5 h-16">
+        <button type="button" data-mnav="home" onclick="navigateTo('home')" class="mob-nav flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3m10-11v10a1 1 0 01-1 1h-3m-6 0v-6h6v6"/></svg>
+          <span>Home</span>
+        </button>
+        <button type="button" data-mnav="videos" onclick="navigateTo('videos')" class="mob-nav flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3V9z" fill="currentColor"/></svg>
+          <span>Videos</span>
+        </button>
+        <button type="button" data-mnav="ebooks" onclick="navigateTo('ebooks')" class="mob-nav flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span>eBooks</span>
+        </button>
+        <button type="button" data-mnav="mock" onclick="navigateTo('mock')" class="mob-nav flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Tests</span>
+        </button>
+        <button type="button" data-mnav="contact" onclick="navigateTo('contact')" class="mob-nav flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span>More</span>
+        </button>
       </div>
-    </section>
-  </main>
+    </nav>
+  </div>
 
   <!-- ==================== YOUTUBE WATCH + MINI-PLAYER SHELL ==================== -->
   <div id="ytWatchShell" class="yt-hidden bg-white dark:bg-slate-950">
-    <!-- Top Video Stage (16:9 when expanded, 118px thumbnail when mini) -->
-    <div id="ytPlayerOuter" class="relative w-full bg-black flex-shrink-0" style="padding-top: 56.25%;">
-      <div id="ytPlayerInner" class="absolute inset-0 w-full h-full bg-black overflow-hidden">
+    <div id="ytPlayerOuter">
+      <div id="ytPlayerAspect" class="bg-black overflow-hidden">
         <!-- HTML5 MP4 Video -->
-        <video id="ytVideoEl" class="w-full h-full object-contain hidden" playsinline webkit-playsinline preload="metadata"></video>
+        <video id="ytVideoEl" class="w-full h-full object-contain hidden" playsinline webkit-playsinline preload="auto"></video>
         <!-- Iframe Embed (YouTube/Drive) -->
-        <iframe id="ytIframeEl" class="w-full h-full border-0 hidden" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        <iframe id="ytIframeEl" class="w-full h-full border-0 hidden" allow="autoplay; fullscreen; encrypted-media; picture-in-picture"></iframe>
 
-        <!-- Double-Tap Seek Zones (Left -10s / Center / Right +10s) -->
+        <!-- Video Error Fallback -->
+        <div id="ytErrorOverlay" class="hidden absolute inset-0 z-30 bg-slate-950/95 text-white flex flex-col items-center justify-center p-4 text-center gap-2">
+          <div class="text-sm font-bold">Unable to play this video inside the player</div>
+          <a id="ytDirectFallbackLink" href="#" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-indigo-600 text-xs font-bold">Open Video Directly</a>
+        </div>
+
+        <!-- Double-Tap Seek Layer (MP4 ONLY, z-10) -->
         <div id="ytDoubleTapLayer" class="absolute inset-0 z-10 flex">
           <div id="ytTapLeft" class="w-[35%] h-full relative flex items-center justify-center cursor-pointer">
-            <div id="ytRippleLeft" class="hidden pointer-events-none px-4 py-3 rounded-full bg-black/55 text-white text-xs font-bold flex flex-col items-center gap-0.5">
-              <span>« 10s</span>
-            </div>
+            <div id="ytRippleLeft" class="hidden pointer-events-none px-4 py-3 rounded-full bg-black/60 text-white text-xs font-bold">« 10s</div>
           </div>
           <div id="ytTapCenter" class="w-[30%] h-full cursor-pointer"></div>
           <div id="ytTapRight" class="w-[35%] h-full relative flex items-center justify-center cursor-pointer">
-            <div id="ytRippleRight" class="hidden pointer-events-none px-4 py-3 rounded-full bg-black/55 text-white text-xs font-bold flex flex-col items-center gap-0.5">
-              <span>10s »</span>
-            </div>
+            <div id="ytRippleRight" class="hidden pointer-events-none px-4 py-3 rounded-full bg-black/60 text-white text-xs font-bold">10s »</div>
           </div>
         </div>
 
-        <!-- YouTube Controls Overlay (NO YouTube logo, NO static -10/+10 buttons) -->
-        <div id="ytControlsOverlay" class="absolute inset-0 z-20 flex flex-col justify-between bg-gradient-to-b from-black/70 via-transparent to-black/80 transition-opacity duration-200 pointer-events-none">
+        <!-- YouTube Controls Overlay (z-20, ALWAYS pointer-events-none on background so double-tap NEVER gets blocked!) -->
+        <div id="ytControlsOverlay" class="absolute inset-0 z-20 flex flex-col justify-between bg-gradient-to-b from-black/65 via-transparent to-black/80 transition-opacity duration-200 pointer-events-none">
           <!-- Top Bar -->
-          <div class="flex items-center justify-between px-3 pt-2.5 pointer-events-auto">
-            <button type="button" onclick="minimizeVideoPlayer()" aria-label="Minimize player" class="w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center transition">
+          <div class="flex items-center justify-between px-3 pt-2.5">
+            <button type="button" onclick="minimizeVideoPlayer()" aria-label="Minimize player" class="pointer-events-auto w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center transition">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
             </button>
             <div id="ytOverlayTitle" class="text-white text-xs font-semibold truncate max-w-[65%] drop-shadow"></div>
-            <button type="button" onclick="closeVideoPlayer()" aria-label="Close player" class="w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center transition">
+            <button type="button" onclick="closeVideoPlayer()" aria-label="Close player" class="pointer-events-auto w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center transition">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
           </div>
 
-          <!-- Center Play/Pause Button (MP4 only) -->
-          <div id="ytCenterControl" class="flex items-center justify-center pointer-events-auto">
-            <button type="button" onclick="togglePlayPause()" aria-label="Play or pause" class="w-14 h-14 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center shadow-lg transition">
+          <!-- Center Play/Pause (MP4 ONLY) -->
+          <div id="ytCenterControl" class="flex items-center justify-center">
+            <button type="button" onclick="togglePlayPause()" aria-label="Play or pause" class="pointer-events-auto w-14 h-14 rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center shadow-lg transition">
               <svg id="ytCenterPlayIcon" class="w-7 h-7 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
               <svg id="ytCenterPauseIcon" class="w-7 h-7 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
             </button>
           </div>
 
-          <!-- Bottom Bar (MP4 Controls) -->
-          <div id="ytBottomBar" class="px-3 pb-2.5 space-y-1.5 pointer-events-auto">
+          <!-- Bottom Bar (MP4 ONLY) -->
+          <div id="ytBottomBar" class="pointer-events-auto px-3 pb-2.5 space-y-1.5">
             <input id="ytScrubber" type="range" min="0" max="100" value="0" step="0.1" class="yt-scrubber" oninput="seekVideoFromScrubber(this.value)" />
             <div class="flex items-center justify-between text-white text-xs">
               <div class="flex items-center gap-2.5">
-                <button type="button" onclick="togglePlayPause()" class="p-1 hover:text-indigo-300">
+                <button type="button" onclick="togglePlayPause()" class="p-1">
                   <svg id="ytSmallPlayIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                   <svg id="ytSmallPauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
                 </button>
-                <button type="button" onclick="toggleMute()" class="p-1 hover:text-indigo-300" aria-label="Mute">
+                <button type="button" onclick="toggleMute()" class="p-1" aria-label="Mute">
                   <svg id="ytVolOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07"/></svg>
                   <svg id="ytVolOff" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>
                 </button>
@@ -613,7 +725,7 @@
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" id="ytSpeedBtn" onclick="cyclePlaybackSpeed()" class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-[11px] font-bold">1x</button>
-                <button type="button" onclick="toggleFullscreen()" aria-label="Fullscreen" class="p-1 hover:text-indigo-300">
+                <button type="button" onclick="toggleFullscreen()" aria-label="Fullscreen" class="p-1">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg>
                 </button>
               </div>
@@ -623,11 +735,11 @@
       </div>
     </div>
 
-    <!-- Mini-Player Meta & Controls Bar (Visible ONLY when minimized) -->
+    <!-- Mini-Player Meta Bar -->
     <div id="ytMiniMetaBar" class="hidden flex-1 min-w-0 h-full px-3 items-center justify-between gap-2 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
       <div onclick="expandVideoPlayer()" class="flex-1 min-w-0 cursor-pointer py-1">
         <div id="ytMiniTitle" class="text-xs font-bold truncate">Video Title</div>
-        <div id="ytMiniSub" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Subject • Tap to expand</div>
+        <div id="ytMiniSub" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tap to expand</div>
       </div>
       <div class="flex items-center gap-1 flex-shrink-0">
         <button type="button" id="ytMiniPlayBtn" onclick="togglePlayPause()" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center">
@@ -640,53 +752,40 @@
       </div>
     </div>
 
-    <!-- Scrollable YouTube Watch Body (Details, Likes, Comments, Up Next) -->
+    <!-- Scrollable Watch Body -->
     <div id="ytDetailsScroll" class="flex-1 overflow-y-auto bg-white dark:bg-slate-950">
       <div class="max-w-4xl mx-auto px-4 py-4 space-y-5 pb-12">
-        <!-- Title & Meta -->
         <div>
           <div id="ytDetailBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-[11px] font-bold mb-1.5"></div>
           <h2 id="ytDetailTitle" class="text-lg sm:text-xl font-extrabold font-display leading-snug"></h2>
           <p id="ytDetailDesc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed"></p>
         </div>
 
-        <!-- Action Pills (Like, Save, Share, Minimize) -->
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-          <button type="button" id="btnVideoLike" onclick="toggleVideoLike()" class="flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition flex-shrink-0">
+          <button type="button" id="btnVideoLike" onclick="toggleVideoLike()" class="flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold transition flex-shrink-0">
             <svg id="iconLikeThumb" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>
             <span id="videoLikeCount">0</span>
           </button>
-          <button type="button" id="btnVideoSave" onclick="toggleVideoBookmark()" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition flex-shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+          <button type="button" id="btnVideoSave" onclick="toggleVideoBookmark()" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold transition flex-shrink-0">
             <span id="videoSaveLabel">Save</span>
           </button>
-          <button type="button" onclick="shareCurrentVideo()" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition flex-shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
-            <span>Share</span>
-          </button>
-          <button type="button" onclick="minimizeVideoPlayer()" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition flex-shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-            <span>Mini-Player</span>
-          </button>
+          <button type="button" onclick="shareCurrentVideo()" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold transition flex-shrink-0">Share</button>
+          <button type="button" onclick="minimizeVideoPlayer()" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition flex-shrink-0">Mini-Player</button>
         </div>
 
-        <!-- Educator Strip -->
         <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-10 h-10 rounded-full bg-indigo-600 text-white font-display font-extrabold text-sm flex items-center justify-center flex-shrink-0">SF</div>
             <div class="min-w-0">
               <div class="text-sm font-bold truncate">Sabiha Farhin Laskar</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400">HSLC Learning Hub • Official</div>
+              <div class="text-[11px] text-slate-500">HSLC Learning Hub • Official</div>
             </div>
           </div>
           <a href="https://wa.me/916000622706" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold flex-shrink-0">Ask Doubt</a>
         </div>
 
-        <!-- COMMENTS SECTION -->
         <div id="ytCommentsWrapper" class="rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold font-display">Comments <span id="ytCommentCount" class="text-slate-500 font-semibold">(0)</span></h3>
-          </div>
+          <h3 class="text-sm font-extrabold font-display">Comments <span id="ytCommentCount" class="text-slate-500 font-semibold">(0)</span></h3>
           <form onsubmit="submitVideoComment(event)" class="flex items-center gap-2">
             <input id="ytCommentInput" type="text" maxlength="400" placeholder="Add a comment or ask a doubt..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex-shrink-0">Post</button>
@@ -694,7 +793,6 @@
           <div id="ytCommentsList" class="space-y-3"></div>
         </div>
 
-        <!-- UP NEXT -->
         <div class="space-y-3">
           <h3 class="text-sm font-extrabold font-display">Up Next</h3>
           <div id="ytUpNextList" class="space-y-2.5"></div>
@@ -703,7 +801,7 @@
     </div>
   </div>
 
-  <!-- ==================== IN-APP PDF READER MODAL ==================== -->
+  <!-- IN-APP PDF MODAL -->
   <div id="pdfModal" class="hidden fixed inset-0 z-[70] bg-slate-950 flex flex-col">
     <div class="h-14 px-4 bg-slate-900 border-b border-slate-800 text-white flex items-center justify-between gap-3 flex-shrink-0">
       <div class="min-w-0">
@@ -712,58 +810,13 @@
       </div>
       <div class="flex items-center gap-2 flex-shrink-0">
         <a id="pdfExternalLink" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Open New Tab</a>
-        <button type="button" onclick="closePdfModal()" class="w-9 h-9 rounded-lg bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center font-bold">✕</button>
+        <button type="button" onclick="closePdfModal()" class="w-9 h-9 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold">✕</button>
       </div>
     </div>
     <iframe id="pdfIframe" class="flex-1 w-full bg-white border-0" title="PDF Reader"></iframe>
   </div>
 
-  <!-- ==================== GOOGLE SIGN-IN MODAL ==================== -->
-  <div id="authModal" class="hidden fixed inset-0 z-[80] bg-black/65 flex items-center justify-center p-4">
-    <div class="max-w-sm w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 text-center space-y-5 shadow-2xl anim-modal">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-      </div>
-      <div>
-        <h3 class="text-xl font-extrabold font-display">Sign in with Google</h3>
-        <p id="authModalSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">Sign in to save your mock test results with your name &amp; unique @username, like videos, and post comments.</p>
-      </div>
-      <div id="authErrorBox" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 text-xs text-left leading-relaxed"></div>
-      <button type="button" id="btnGoogleSignInAction" onclick="startGoogleSignIn()" class="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm hover:opacity-90 transition shadow-sm">
-        <svg class="w-5 h-5 bg-white rounded-full p-0.5" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59a14.5 14.5 0 010-9.18l-7.98-6.19a24.01 24.01 0 000 21.56l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-        <span>Continue with Google</span>
-      </button>
-      <button type="button" onclick="closeAuthModal()" class="text-xs font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">Maybe Later</button>
-    </div>
-  </div>
-
-  <!-- ==================== ONBOARDING: FULL NAME + UNIQUE USERNAME ==================== -->
-  <div id="onboardingModal" class="hidden fixed inset-0 z-[85] bg-black/75 flex items-center justify-center p-4">
-    <form onsubmit="saveUserProfileOnboarding(event)" class="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-5 shadow-2xl anim-modal">
-      <div class="text-center">
-        <img id="onboardAvatar" src="" alt="Avatar" class="w-16 h-16 mx-auto rounded-full object-cover ring-2 ring-indigo-500 mb-3" />
-        <h3 class="text-xl font-extrabold font-display">Complete Your Profile</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Choose your Full Name and a unique @username for mock test results and comments.</p>
-      </div>
-      <div class="space-y-3.5">
-        <div>
-          <label class="block text-xs font-bold mb-1">Full Name</label>
-          <input id="onboardFullName" type="text" required minlength="2" maxlength="50" placeholder="e.g. Aarav Das" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Unique Username</label>
-          <div class="relative">
-            <span class="absolute left-3.5 top-2.5 text-sm font-bold text-slate-400">@</span>
-            <input id="onboardUsername" type="text" required minlength="3" maxlength="20" oninput="checkUsernameAvailability()" placeholder="aarav_hslc27" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-          <div id="usernameStatusMsg" class="text-[11px] font-semibold mt-1.5 text-slate-500">Use lowercase letters, numbers, or underscores (3–20 chars).</div>
-        </div>
-      </div>
-      <button type="submit" id="btnSaveOnboarding" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm disabled:opacity-50 transition">Save &amp; Continue</button>
-    </form>
-  </div>
-
-  <!-- ==================== STUDENT PROFILE MODAL ==================== -->
+  <!-- STUDENT PROFILE MODAL -->
   <div id="profileModal" class="hidden fixed inset-0 z-[80] bg-black/65 flex items-center justify-center p-4">
     <div class="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-5 shadow-2xl anim-modal max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -771,7 +824,7 @@
         <button type="button" onclick="closeProfileModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
       </div>
       <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
-        <img id="profAvatar" src="" alt="Avatar" class="w-14 h-14 rounded-full object-cover ring-2 ring-indigo-500" />
+        <img id="profAvatar" src="" alt="Avatar" class="w-14 h-14 rounded-full object-cover ring-2 ring-indigo-500 bg-indigo-600" />
         <div class="min-w-0">
           <div id="profName" class="font-extrabold text-base truncate"></div>
           <div id="profHandle" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 truncate"></div>
@@ -799,8 +852,8 @@
     </div>
   </div>
 
-  <!-- ==================== PROTECTED DEVELOPER PHOTO VIEWER (NO WATERMARK) ==================== -->
-  <div id="devPhotoModal" class="hidden fixed inset-0 z-[90] bg-black/92 flex flex-col items-center justify-center p-4 no-select-protect" oncontextmenu="return false;">
+  <!-- PROTECTED DEVELOPER PHOTO VIEWER (NO WATERMARK) -->
+  <div id="devPhotoModal" class="hidden fixed inset-0 z-[92] bg-black/92 flex flex-col items-center justify-center p-4 no-select-protect" oncontextmenu="return false;">
     <button type="button" onclick="closeProtectedDevPhoto()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold">✕</button>
     <div id="devCanvasWrap" class="relative max-w-sm w-full rounded-3xl overflow-hidden shadow-2xl border border-white/15 transition duration-150">
       <canvas id="devPhotoCanvas" class="w-full h-auto block pointer-events-none"></canvas>
@@ -812,41 +865,16 @@
     </div>
   </div>
 
-  <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 pb-[env(safe-area-inset-bottom)]">
-    <div class="grid grid-cols-5 h-16">
-      <button type="button" data-mnav="home" onclick="navigateTo('home')" class="mob-nav flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3m10-11v10a1 1 0 01-1 1h-3m-6 0v-6h6v6"/></svg>
-        <span>Home</span>
-      </button>
-      <button type="button" data-mnav="videos" onclick="navigateTo('videos')" class="mob-nav flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3V9z" fill="currentColor"/></svg>
-        <span>Videos</span>
-      </button>
-      <button type="button" data-mnav="ebooks" onclick="navigateTo('ebooks')" class="mob-nav flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-        <span>eBooks</span>
-      </button>
-      <button type="button" data-mnav="mock" onclick="navigateTo('mock')" class="mob-nav flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        <span>Tests</span>
-      </button>
-      <button type="button" data-mnav="contact" onclick="navigateTo('contact')" class="mob-nav flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-        <span>Contact</span>
-      </button>
-    </div>
-  </nav>
-
   <!-- TOAST -->
-  <div id="toastEl" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[99] px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl"></div>
+  <div id="toastEl" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[110] px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl"></div>
 
 <script>
-  // ==================== FIREBASE CONFIG ====================
+  // ==================== FIREBASE CONFIG + RELIABLE HTTPS REST ENGINE ====================
+  const DB_URL = 'https://saidul-89666-default-rtdb.firebaseio.com';
   const firebaseConfig = {
     apiKey: "AIzaSyBJUH-ePLugSrjTMt2EyAZtT8eGG1Iret0",
     authDomain: "saidul-89666.firebaseapp.com",
-    databaseURL: "https://saidul-89666-default-rtdb.firebaseio.com",
+    databaseURL: DB_URL,
     projectId: "saidul-89666",
     storageBucket: "saidul-89666.firebasestorage.app",
     messagingSenderId: "354636474242",
@@ -854,15 +882,62 @@
     measurementId: "G-7S6Q44XNNX"
   };
 
-  let auth = null;
-  let db = null;
+  let fbAuth = null;
   try {
     if (typeof firebase !== 'undefined') {
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-      auth = firebase.auth();
-      db = firebase.database();
+      fbAuth = firebase.auth();
     }
-  } catch (e) { console.warn('Firebase init note:', e); }
+  } catch (e) { console.warn('Auth init note:', e); }
+
+  async function rtdbGet(path) {
+    const res = await fetch(`${DB_URL}/${path}.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+  async function rtdbPut(path, data) {
+    const res = await fetch(`${DB_URL}/${path}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+  async function rtdbPatch(path, data) {
+    const res = await fetch(`${DB_URL}/${path}.json`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+  async function rtdbPost(path, data) {
+    const res = await fetch(`${DB_URL}/${path}.json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+  async function rtdbDelete(path) {
+    const res = await fetch(`${DB_URL}/${path}.json`, { method: 'DELETE' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  async function sha256Hex(text) {
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch {
+      let h = 0;
+      for (let i = 0; i < text.length; i++) h = ((h << 5) - h + text.charCodeAt(i)) | 0;
+      return 'fb_' + Math.abs(h).toString(16);
+    }
+  }
 
   // ==================== APP STATE ====================
   const state = {
@@ -881,7 +956,6 @@
       allowComments: true,
       allowLikes: true,
       allowMockTests: true,
-      requireLoginForTests: true,
       educatorName: 'Sabiha Farhin Laskar',
       educatorPhone: '+91 60006 22706',
       educatorEmail: 'mim.laskar.140@gmail.com',
@@ -890,25 +964,22 @@
     videoSubject: 'All',
     ebookSubject: 'All',
     bookmarks: [],
-    user: null,          // Firebase Auth user
-    userProfile: null,   // Firebase RTDB users/{uid}
+    userProfile: null,
+    pendingGoogleUser: null,
     myResults: [],
-    usernameAvailable: false,
-    pendingAction: null,
+    usernameOk: false,
 
-    // Video Player State
+    // Video Player
     currentVideo: null,
-    playerMode: 'hidden', // 'hidden' | 'expanded' | 'mini'
+    playerMode: 'hidden',
     isMp4: false,
     speeds: [0.75, 1, 1.25, 1.5, 2],
     speedIdx: 1,
     controlsTimer: null,
-    activeLikesRef: null,
-    activeCommentsRef: null,
     currentVideoLikes: {},
     currentVideoComments: [],
 
-    // Quiz State
+    // Quiz
     quizSubject: null,
     quizItems: [],
     quizIndex: 0,
@@ -917,20 +988,19 @@
     quizTimerId: null
   };
 
-  // Safe localStorage helpers
-  function lsGet(k, fallback) {
-    try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
-  }
-  function lsSet(k, v) {
-    try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
-  }
+  function lsGet(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch {} }
 
   function esc(str) {
     return String(str == null ? '' : str)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
-
+  function makeAvatarSvg(name) {
+    const ch = ((name || 'S').trim()[0] || 'S').toUpperCase();
+    return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect fill="#4f46e5" width="64" height="64"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="Inter,sans-serif" font-size="26" font-weight="800">${ch}</text></svg>`);
+  }
   function showToast(msg) {
     const el = document.getElementById('toastEl');
     el.textContent = msg;
@@ -938,404 +1008,326 @@
     clearTimeout(el._t);
     el._t = setTimeout(() => el.classList.add('hidden'), 2600);
   }
-
   function fmtTime(sec) {
     if (!isFinite(sec) || sec < 0) return '0:00';
     const m = Math.floor(sec / 60);
     const s = Math.floor(sec % 60);
     return m + ':' + (s < 10 ? '0' : '') + s;
   }
-
   function fmtDateShort(ts) {
     if (!ts) return '';
-    try {
-      return new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-    } catch { return ''; }
+    try { return new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); } catch { return ''; }
   }
 
   // ==================== THEME ====================
   function initTheme() {
-    const saved = lsGet('hslc_theme', 'light');
-    document.documentElement.classList.toggle('dark', saved === 'dark');
+    document.documentElement.classList.toggle('dark', lsGet('hslc_theme', 'light') === 'dark');
   }
   function toggleTheme() {
     const isDark = document.documentElement.classList.toggle('dark');
     lsSet('hslc_theme', isDark ? 'dark' : 'light');
   }
 
-  // ==================== NAVIGATION & ANDROID BACK STACK ====================
-  function navigateTo(tab, fromPop = false) {
-    if (!['home', 'videos', 'ebooks', 'mock', 'contact'].includes(tab)) tab = 'home';
-    state.tab = tab;
-    document.querySelectorAll('.tab-view').forEach(s => s.classList.add('hidden'));
-    const target = document.getElementById('tab-' + tab);
-    if (target) {
-      target.classList.remove('hidden');
-      target.classList.remove('anim-view');
-      void target.offsetWidth;
-      target.classList.add('anim-view');
-    }
-    document.querySelectorAll('.desk-nav').forEach(b => {
-      const active = b.dataset.nav === tab;
-      b.className = 'desk-nav px-3.5 py-1.5 rounded-full text-xs font-semibold transition ' +
-        (active ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white');
-    });
-    document.querySelectorAll('.mob-nav').forEach(b => {
-      const active = b.dataset.mnav === tab;
-      b.className = 'mob-nav flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold ' +
-        (active ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400');
-    });
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    if (!fromPop) {
-      try { history.pushState({ tab }, '', '#' + tab); } catch {}
-    }
+  // ==================== AUTH GATE & SECURE ACCOUNTS ====================
+  function setAuthGateMode(mode) {
+    document.getElementById('gateAlertBox').classList.add('hidden');
+    const isUp = mode === 'signup';
+    document.getElementById('formGateSignUp').classList.toggle('hidden', !isUp);
+    document.getElementById('formGateSignIn').classList.toggle('hidden', isUp);
+    document.getElementById('tabBtnSignUp').className = 'py-2 rounded-xl text-xs font-bold transition ' + (isUp ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white');
+    document.getElementById('tabBtnSignIn').className = 'py-2 rounded-xl text-xs font-bold transition ' + (!isUp ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white');
   }
 
-  window.addEventListener('popstate', (ev) => {
-    // 1. Close topmost modal first
-    if (!document.getElementById('devPhotoModal').classList.contains('hidden')) {
-      closeProtectedDevPhoto(true); return;
-    }
-    if (!document.getElementById('pdfModal').classList.contains('hidden')) {
-      closePdfModal(true); return;
-    }
-    if (!document.getElementById('profileModal').classList.contains('hidden')) {
-      closeProfileModal(); return;
-    }
-    if (!document.getElementById('authModal').classList.contains('hidden')) {
-      closeAuthModal(); return;
-    }
-    // 2. If YouTube video is expanded, minimize it smoothly like YouTube Android!
-    if (state.playerMode === 'expanded') {
-      minimizeVideoPlayer(true); return;
-    }
-    // 3. Otherwise follow tab history
-    const t = (ev.state && ev.state.tab) || (location.hash.replace('#', '')) || 'home';
-    navigateTo(t, true);
-  });
-
-  // ==================== FIREBASE LIVE LISTENERS ====================
-  function startRealtimeSync() {
-    if (!db) return;
-
-    // Site Config (Full Admin Control over index.html)
-    db.ref('siteConfig').on('value', (snap) => {
-      const cfg = snap.val();
-      if (cfg && typeof cfg === 'object') {
-        state.siteConfig = { ...state.siteConfig, ...cfg };
-        applySiteConfig();
-      }
-    });
-
-    // Videos
-    db.ref('videos').on('value', (snap) => {
-      const val = snap.val() || {};
-      state.videos = Object.entries(val).map(([id, v]) => ({ id, ...v }))
-        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      document.getElementById('statHomeVideos').textContent = state.videos.length;
-      renderHomeVideos();
-      renderVideos();
-      if (state.currentVideo) renderUpNext();
-    });
-
-    // eBooks
-    db.ref('ebooks').on('value', (snap) => {
-      const val = snap.val() || {};
-      state.ebooks = Object.entries(val).map(([id, e]) => ({ id, ...e }))
-        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      document.getElementById('statHomeEbooks').textContent = state.ebooks.length;
-      renderEbooks();
-    });
-
-    // Mock Tests
-    db.ref('mockTests').on('value', (snap) => {
-      const val = snap.val() || {};
-      state.mockTests = Object.entries(val).map(([id, m]) => ({ id, ...m }));
-      document.getElementById('statHomeMcqs').textContent = state.mockTests.length;
-      renderMockSubjects();
-    });
-
-    // Important Notices
-    db.ref('notices').on('value', (snap) => {
-      const val = snap.val() || {};
-      state.notices = Object.entries(val)
-        .map(([id, n]) => ({ id, ...n }))
-        .filter(n => n.active !== false)
-        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0));
-      renderNotices();
-    });
+  function showGateAlert(msg) {
+    const b = document.getElementById('gateAlertBox');
+    b.textContent = msg;
+    b.classList.remove('hidden');
   }
 
-  function applySiteConfig() {
-    const c = state.siteConfig;
-    document.getElementById('navAppName').textContent = c.appName || 'HSLC Learning Hub';
-    document.getElementById('heroBadgeText').textContent = c.heroBadge || 'ASSEB HSLC 2027 • Live Portal';
-    document.getElementById('heroTitleText').textContent = c.heroTitle || 'Master Class 10 with Clarity & Confidence';
-    document.getElementById('heroSubtitleText').textContent = c.heroSubtitle || '';
-    document.getElementById('maintenanceText').textContent = c.maintenanceMessage || 'Under maintenance.';
-    document.getElementById('maintenanceOverlay').classList.toggle('hidden', !c.maintenanceMode);
+  let _uTimer = null;
+  function checkUsernameLive(inputId, msgId, btnId) {
+    const inp = document.getElementById(inputId);
+    const clean = inp.value.toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (inp.value !== clean) inp.value = clean;
+    const msg = document.getElementById(msgId);
+    const btn = document.getElementById(btnId);
+    state.usernameOk = false;
 
-    document.getElementById('contactEduName').textContent = c.educatorName || 'Sabiha Farhin Laskar';
-    const cleanPhone = (c.educatorPhone || '+916000622706').replace(/[^0-9+]/g, '');
-    const waPhone = cleanPhone.replace(/^\+/, '');
-    const pEl = document.getElementById('linkEduPhone');
-    pEl.href = 'tel:' + cleanPhone;
-    pEl.querySelector('span').textContent = 'Call: ' + (c.educatorPhone || '+91 60006 22706');
-    const wEl = document.getElementById('linkEduWa');
-    wEl.href = 'https://wa.me/' + waPhone;
-    wEl.querySelector('span').textContent = 'WhatsApp: ' + (c.educatorPhone || '+91 60006 22706');
-    const ig = (c.educatorInstagram || 'sabihafarhin').replace(/^@/, '');
-    const igEl = document.getElementById('linkEduIg');
-    igEl.href = 'https://instagram.com/' + ig;
-    igEl.querySelector('span').textContent = 'Instagram: @' + ig;
-    const emEl = document.getElementById('linkEduEmail');
-    emEl.href = 'mailto:' + (c.educatorEmail || 'mim.laskar.140@gmail.com');
-    emEl.querySelector('span').textContent = 'Email: ' + (c.educatorEmail || 'mim.laskar.140@gmail.com');
-
-    document.getElementById('ytCommentsWrapper').classList.toggle('hidden', c.allowComments === false);
-    document.getElementById('btnVideoLike').classList.toggle('hidden', c.allowLikes === false);
-    renderMockSubjects();
-  }
-
-  // ==================== GOOGLE AUTH & UNIQUE USERNAME ====================
-  function initAuth() {
-    if (!auth) return;
-    auth.onAuthStateChanged((user) => {
-      state.user = user;
-      if (!user) {
-        state.userProfile = null;
-        state.myResults = [];
-        updateAuthUI();
-        return;
-      }
-      // Listen to live user profile in RTDB
-      db.ref('users/' + user.uid).on('value', (snap) => {
-        const prof = snap.val();
-        if (!prof || !prof.username) {
-          state.userProfile = null;
-          openOnboardingModal(user);
-        } else {
-          state.userProfile = prof;
-          document.getElementById('onboardingModal').classList.add('hidden');
-          db.ref('users/' + user.uid + '/lastActive').set(Date.now()).catch(() => {});
-          updateAuthUI();
-          if (state.pendingAction) {
-            const fn = state.pendingAction;
-            state.pendingAction = null;
-            fn();
-          }
-        }
-      });
-
-      // Listen to user's own mock test results
-      db.ref('results').orderByChild('uid').equalTo(user.uid).on('value', (snap) => {
-        const val = snap.val() || {};
-        state.myResults = Object.entries(val).map(([id, r]) => ({ id, ...r }))
-          .sort((a, b) => (b.date || 0) - (a.date || 0));
-        renderMyResults();
-        renderMockSubjects();
-      });
-    });
-  }
-
-  function updateAuthUI() {
-    const btnIn = document.getElementById('btnHeaderSignIn');
-    const btnProf = document.getElementById('btnHeaderProfile');
-    const bannedEl = document.getElementById('bannedOverlay');
-    const msgBanner = document.getElementById('personalMsgBanner');
-    const hdrDot = document.getElementById('hdrMsgDot');
-
-    if (state.user && state.userProfile) {
-      btnIn.classList.add('hidden');
-      btnProf.classList.remove('hidden');
-      const avatar = state.userProfile.photoURL || state.user.photoURL || '';
-      document.getElementById('hdrAvatar').src = avatar || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect fill="%234f46e5" width="40" height="40"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="white" font-family="sans-serif" font-size="16" font-weight="bold">' + encodeURIComponent((state.userProfile.fullName || 'S')[0].toUpperCase()) + '</text></svg>';
-      document.getElementById('hdrUsername').textContent = '@' + state.userProfile.username;
-
-      // Banned check
-      if (state.userProfile.status === 'banned') {
-        bannedEl.classList.remove('hidden');
-        if (state.userProfile.banReason) {
-          document.getElementById('bannedReason').textContent = state.userProfile.banReason;
-        }
-      } else {
-        bannedEl.classList.add('hidden');
-      }
-
-      // Personal message check
-      const pm = state.userProfile.personalMessage;
-      if (pm && pm.text && pm.unread) {
-        msgBanner.classList.remove('hidden');
-        document.getElementById('personalMsgText').textContent = pm.text;
-        hdrDot.classList.remove('hidden');
-      } else {
-        msgBanner.classList.add('hidden');
-        hdrDot.classList.add('hidden');
-      }
-
-      document.getElementById('mockAuthBadge').textContent = 'Signed in as @' + state.userProfile.username;
-    } else {
-      btnIn.classList.remove('hidden');
-      btnProf.classList.add('hidden');
-      bannedEl.classList.add('hidden');
-      msgBanner.classList.add('hidden');
-      document.getElementById('mockAuthBadge').textContent = 'Sign in with Google to save results';
-    }
-    updateLikeButtonUI();
-  }
-
-  function requireSignIn(actionFn, reason) {
-    if (state.user && state.userProfile) {
-      actionFn();
+    if (clean.length < 3) {
+      msg.className = 'text-[11px] font-semibold mt-1 text-slate-400';
+      msg.textContent = 'Minimum 3 characters required (a-z, 0-9, _).';
+      btn.disabled = true;
       return;
     }
-    state.pendingAction = actionFn;
-    if (reason) document.getElementById('authModalSubtitle').textContent = reason;
-    openAuthModal();
+    msg.className = 'text-[11px] font-semibold mt-1 text-indigo-400';
+    msg.textContent = 'Checking @' + clean + '...';
+    btn.disabled = true;
+
+    clearTimeout(_uTimer);
+    _uTimer = setTimeout(async () => {
+      try {
+        const owner = await rtdbGet('usernames/' + clean);
+        if (!owner) {
+          state.usernameOk = true;
+          msg.className = 'text-[11px] font-bold mt-1 text-emerald-400';
+          msg.textContent = '✓ @' + clean + ' is available!';
+          btn.disabled = false;
+        } else {
+          state.usernameOk = false;
+          msg.className = 'text-[11px] font-bold mt-1 text-rose-400';
+          msg.textContent = '✕ @' + clean + ' is already taken. Choose another.';
+          btn.disabled = true;
+        }
+      } catch {
+        msg.className = 'text-[11px] font-bold mt-1 text-amber-400';
+        msg.textContent = 'Could not check availability. Check internet.';
+      }
+    }, 280);
   }
 
-  function openAuthModal() {
-    document.getElementById('authErrorBox').classList.add('hidden');
-    document.getElementById('authModal').classList.remove('hidden');
+  async function handleEmailSignUp(e) {
+    e.preventDefault();
+    document.getElementById('gateAlertBox').classList.add('hidden');
+    const fullName = document.getElementById('suFullName').value.trim();
+    const username = document.getElementById('suUsername').value.trim().toLowerCase();
+    const email = document.getElementById('suEmail').value.trim().toLowerCase();
+    const password = document.getElementById('suPassword').value;
+    if (!fullName || username.length < 3 || !email || password.length < 6) {
+      showGateAlert('Please fill all fields properly (password min 6 chars).');
+      return;
+    }
+    const btn = document.getElementById('btnSuSubmit');
+    btn.disabled = true;
+    btn.textContent = 'Creating Account...';
+
+    try {
+      // 1. Verify username uniqueness
+      const taken = await rtdbGet('usernames/' + username);
+      if (taken) {
+        showGateAlert('@' + username + ' is already taken. Choose another username.');
+        btn.disabled = false; btn.textContent = 'Create Student Account';
+        return;
+      }
+      // 2. Check if email already registered
+      const allUsers = (await rtdbGet('users')) || {};
+      const dupEmail = Object.values(allUsers).find(u => (u.email || '').toLowerCase() === email);
+      if (dupEmail) {
+        showGateAlert('An account with this email already exists. Switch to Sign In.');
+        btn.disabled = false; btn.textContent = 'Create Student Account';
+        return;
+      }
+
+      const uid = 'stu_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      const pwHash = await sha256Hex('hslc2027:' + email + ':' + password);
+      const profile = {
+        uid,
+        fullName,
+        username,
+        email,
+        photoURL: '',
+        authProvider: 'email',
+        pwHash,
+        joinedAt: Date.now(),
+        lastActive: Date.now(),
+        status: 'active',
+        stats: { testsTaken: 0, bestPercent: 0 }
+      };
+      await rtdbPut('usernames/' + username, uid);
+      await rtdbPut('users/' + uid, profile);
+      lsSet('hslc_session_uid', uid);
+      enterAppWithProfile(profile);
+      showToast('Account created! Welcome, ' + fullName);
+    } catch (err) {
+      showGateAlert('Signup error: ' + (err.message || 'Check internet connection.'));
+      btn.disabled = false;
+      btn.textContent = 'Create Student Account';
+    }
   }
-  function closeAuthModal() {
-    document.getElementById('authModal').classList.add('hidden');
-    state.pendingAction = null;
+
+  async function handleEmailSignIn(e) {
+    e.preventDefault();
+    document.getElementById('gateAlertBox').classList.add('hidden');
+    const idRaw = document.getElementById('siIdentifier').value.trim().toLowerCase().replace(/^@/, '');
+    const password = document.getElementById('siPassword').value;
+    const btn = document.getElementById('btnSiSubmit');
+    btn.disabled = true; btn.textContent = 'Signing In...';
+
+    try {
+      const allUsers = (await rtdbGet('users')) || {};
+      const user = Object.values(allUsers).find(u =>
+        (u.email || '').toLowerCase() === idRaw || (u.username || '').toLowerCase() === idRaw
+      );
+      if (!user) {
+        showGateAlert('No account found with that email or @username.');
+        btn.disabled = false; btn.textContent = 'Sign In to Portal';
+        return;
+      }
+      if (user.authProvider === 'google' && !user.pwHash) {
+        showGateAlert('This account uses Google Sign-In. Click "Continue with Google" above.');
+        btn.disabled = false; btn.textContent = 'Sign In to Portal';
+        return;
+      }
+      const pwHash = await sha256Hex('hslc2027:' + (user.email || '').toLowerCase() + ':' + password);
+      if (pwHash !== user.pwHash) {
+        showGateAlert('Incorrect password. Please try again.');
+        btn.disabled = false; btn.textContent = 'Sign In to Portal';
+        return;
+      }
+      lsSet('hslc_session_uid', user.uid);
+      await rtdbPatch('users/' + user.uid, { lastActive: Date.now() }).catch(() => {});
+      enterAppWithProfile(user);
+      showToast('Welcome back, ' + user.fullName + '!');
+    } catch (err) {
+      showGateAlert('Sign-in failed: ' + (err.message || 'Check connection.'));
+      btn.disabled = false; btn.textContent = 'Sign In to Portal';
+    }
   }
 
   async function startGoogleSignIn() {
-    const errBox = document.getElementById('authErrorBox');
-    errBox.classList.add('hidden');
-    if (!auth) {
-      errBox.textContent = 'Firebase Auth SDK could not load. Please check your internet connection.';
-      errBox.classList.remove('hidden');
+    document.getElementById('gateAlertBox').classList.add('hidden');
+    if (!fbAuth) {
+      showGateAlert('Google Sign-In is unavailable offline. Use Email Sign-Up / Sign-In below.');
       return;
     }
     const provider = new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     try {
-      await auth.signInWithPopup(provider);
-      closeAuthModal();
-      showToast('Signed in with Google!');
+      const res = await fbAuth.signInWithPopup(provider);
+      await handleGoogleUserObject(res.user);
     } catch (err) {
       if (err.code === 'auth/popup-blocked') {
-        try { await auth.signInWithRedirect(provider); return; } catch (e2) { err = e2; }
+        try { await fbAuth.signInWithRedirect(provider); return; } catch (e2) { err = e2; }
       }
       if (err.code === 'auth/unauthorized-domain') {
-        errBox.textContent = 'Domain not authorized in Firebase yet. Go to Firebase Console → Authentication → Settings → Authorized domains and add your GitHub Pages domain (e.g. yourname.github.io).';
+        showGateAlert('Google Sign-In needs your website domain added in Firebase Console → Authentication → Settings → Authorized domains. Meanwhile, you can instantly Create Account with Email below!');
       } else if (err.code === 'auth/operation-not-allowed') {
-        errBox.textContent = 'Enable Google Sign-In in Firebase Console → Authentication → Sign-in method → Google.';
+        showGateAlert('Enable Google provider in Firebase Console → Authentication → Sign-in method. Meanwhile, you can use Email Sign-Up below!');
       } else {
-        errBox.textContent = err.message || 'Sign-in failed. Please try again.';
+        showGateAlert(err.message || 'Google Sign-In cancelled. You can also use Email below.');
       }
-      errBox.classList.remove('hidden');
     }
   }
 
-  function openOnboardingModal(user) {
-    document.getElementById('onboardAvatar').src = user.photoURL || '';
-    document.getElementById('onboardFullName').value = user.displayName || '';
-    const suggested = (user.displayName || user.email || 'student')
-      .toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) + Math.floor(10 + Math.random() * 89);
-    document.getElementById('onboardUsername').value = suggested;
-    document.getElementById('onboardingModal').classList.remove('hidden');
-    checkUsernameAvailability();
-  }
-
-  let _unameCheckTimer = null;
-  function checkUsernameAvailability() {
-    const inp = document.getElementById('onboardUsername');
-    const clean = inp.value.toLowerCase().replace(/[^a-z0-9_]/g, '');
-    if (inp.value !== clean) inp.value = clean;
-    const msg = document.getElementById('usernameStatusMsg');
-    const btn = document.getElementById('btnSaveOnboarding');
-    state.usernameAvailable = false;
-
-    if (clean.length < 3) {
-      msg.className = 'text-[11px] font-semibold mt-1.5 text-slate-500';
-      msg.textContent = 'Minimum 3 characters required (letters, numbers, _).';
-      btn.disabled = true;
-      return;
+  async function handleGoogleUserObject(gUser) {
+    if (!gUser) return;
+    const existing = await rtdbGet('users/' + gUser.uid);
+    if (existing && existing.username) {
+      lsSet('hslc_session_uid', gUser.uid);
+      await rtdbPatch('users/' + gUser.uid, { lastActive: Date.now(), photoURL: gUser.photoURL || existing.photoURL || '' }).catch(() => {});
+      enterAppWithProfile({ ...existing, photoURL: gUser.photoURL || existing.photoURL || '' });
+      showToast('Signed in as @' + existing.username);
+    } else {
+      state.pendingGoogleUser = gUser;
+      document.getElementById('onboardAvatar').src = gUser.photoURL || makeAvatarSvg(gUser.displayName);
+      document.getElementById('onboardEmailLabel').textContent = gUser.email || '';
+      document.getElementById('onboardFullName').value = gUser.displayName || '';
+      const sug = (gUser.displayName || gUser.email || 'student').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) + Math.floor(10 + Math.random() * 89);
+      document.getElementById('onboardUsername').value = sug;
+      document.getElementById('onboardingModal').classList.remove('hidden');
+      checkUsernameLive('onboardUsername', 'onboardUsernameMsg', 'btnSaveOnboarding');
     }
-    msg.className = 'text-[11px] font-semibold mt-1.5 text-indigo-500';
-    msg.textContent = 'Checking @' + clean + '...';
-    btn.disabled = true;
-
-    clearTimeout(_unameCheckTimer);
-    _unameCheckTimer = setTimeout(async () => {
-      try {
-        const snap = await db.ref('usernames/' + clean).once('value');
-        const owner = snap.val();
-        if (!owner || (state.user && owner === state.user.uid)) {
-          state.usernameAvailable = true;
-          msg.className = 'text-[11px] font-bold mt-1.5 text-emerald-600 dark:text-emerald-400';
-          msg.textContent = '✓ @' + clean + ' is available!';
-          btn.disabled = false;
-        } else {
-          state.usernameAvailable = false;
-          msg.className = 'text-[11px] font-bold mt-1.5 text-rose-600 dark:text-rose-400';
-          msg.textContent = '✕ @' + clean + ' is already taken. Try another.';
-          btn.disabled = true;
-        }
-      } catch (e) {
-        msg.className = 'text-[11px] font-bold mt-1.5 text-rose-600';
-        msg.textContent = 'Could not verify username. Check network.';
-      }
-    }, 300);
   }
 
-  async function saveUserProfileOnboarding(e) {
+  async function saveGoogleOnboarding(e) {
     e.preventDefault();
-    if (!state.user || !state.usernameAvailable) return;
+    const gUser = state.pendingGoogleUser;
+    if (!gUser || !state.usernameOk) return;
     const fullName = document.getElementById('onboardFullName').value.trim();
     const username = document.getElementById('onboardUsername').value.trim().toLowerCase();
-    if (!fullName || username.length < 3) return;
-
     const btn = document.getElementById('btnSaveOnboarding');
-    btn.disabled = true;
-    btn.textContent = 'Saving...';
+    btn.disabled = true; btn.textContent = 'Saving...';
 
     try {
-      // Atomic check-and-reserve via transaction so two users can never claim same username
-      const res = await db.ref('usernames/' + username).transaction((curr) => {
-        if (curr === null || curr === state.user.uid) return state.user.uid;
-        return; // abort
-      });
-      if (!res.committed) {
+      const taken = await rtdbGet('usernames/' + username);
+      if (taken && taken !== gUser.uid) {
         showToast('Username just got taken! Pick another.');
-        checkUsernameAvailability();
-        btn.textContent = 'Save & Continue';
+        checkUsernameLive('onboardUsername', 'onboardUsernameMsg', 'btnSaveOnboarding');
+        btn.textContent = 'Complete Registration';
         return;
       }
       const profile = {
-        uid: state.user.uid,
+        uid: gUser.uid,
         fullName,
         username,
-        email: state.user.email || '',
-        photoURL: state.user.photoURL || '',
+        email: gUser.email || '',
+        photoURL: gUser.photoURL || '',
+        authProvider: 'google',
         joinedAt: Date.now(),
         lastActive: Date.now(),
         status: 'active',
-        verified: false,
         stats: { testsTaken: 0, bestPercent: 0 }
       };
-      await db.ref('users/' + state.user.uid).set(profile);
-      state.userProfile = profile;
+      await rtdbPut('usernames/' + username, gUser.uid);
+      await rtdbPut('users/' + gUser.uid, profile);
+      lsSet('hslc_session_uid', gUser.uid);
       document.getElementById('onboardingModal').classList.add('hidden');
-      updateAuthUI();
+      enterAppWithProfile(profile);
       showToast('Welcome, ' + fullName + ' (@' + username + ')!');
     } catch (err) {
-      showToast('Error saving profile: ' + (err.message || 'Retry'));
-      btn.disabled = false;
-      btn.textContent = 'Save & Continue';
+      showToast('Error: ' + err.message);
+      btn.disabled = false; btn.textContent = 'Complete Registration';
     }
   }
 
-  function openProfileModal() {
-    if (!state.userProfile) { openAuthModal(); return; }
+  function enterAppWithProfile(profile) {
+    state.userProfile = profile;
+    document.getElementById('authGateScreen').classList.add('hidden');
+    document.getElementById('onboardingModal').classList.add('hidden');
+    document.getElementById('appShell').classList.remove('hidden');
+    updateProfileUI();
+    syncAllData(false);
+  }
+
+  function updateProfileUI() {
     const p = state.userProfile;
-    document.getElementById('profAvatar').src = p.photoURL || document.getElementById('hdrAvatar').src;
-    document.getElementById('profName').textContent = p.fullName || 'Student';
+    if (!p) return;
+    const avatar = p.photoURL || makeAvatarSvg(p.fullName);
+    document.getElementById('hdrAvatar').src = avatar;
+    document.getElementById('hdrUsername').textContent = '@' + p.username;
+    document.getElementById('homeWelcomeLine').textContent = `Welcome, ${p.fullName} (@${p.username})`;
+    document.getElementById('mockAuthBadge').textContent = `${p.fullName} (@${p.username})`;
+    document.getElementById('moreAvatar').src = avatar;
+    document.getElementById('moreFullName').textContent = p.fullName;
+    document.getElementById('moreUsername').textContent = '@' + p.username;
+    document.getElementById('moreEmail').textContent = p.email || '';
+
+    // Banned check
+    if (p.status === 'banned') {
+      document.getElementById('bannedOverlay').classList.remove('hidden');
+    } else {
+      document.getElementById('bannedOverlay').classList.add('hidden');
+    }
+
+    // Personal admin message
+    const pm = p.personalMessage;
+    if (pm && pm.text && pm.unread) {
+      document.getElementById('personalMsgBanner').classList.remove('hidden');
+      document.getElementById('personalMsgText').textContent = pm.text;
+      document.getElementById('hdrMsgDot').classList.remove('hidden');
+    } else {
+      document.getElementById('personalMsgBanner').classList.add('hidden');
+      document.getElementById('hdrMsgDot').classList.add('hidden');
+    }
+  }
+
+  async function signOutUser() {
+    closeProfileModal();
+    closeVideoPlayer();
+    lsDel('hslc_session_uid');
+    state.userProfile = null;
+    state.myResults = [];
+    if (fbAuth) { try { await fbAuth.signOut(); } catch {} }
+    document.getElementById('appShell').classList.add('hidden');
+    document.getElementById('bannedOverlay').classList.add('hidden');
+    document.getElementById('authGateScreen').classList.remove('hidden');
+    showToast('Signed out');
+  }
+
+  function openProfileModal() {
+    const p = state.userProfile;
+    if (!p) return;
+    document.getElementById('profAvatar').src = p.photoURL || makeAvatarSvg(p.fullName);
+    document.getElementById('profName').textContent = p.fullName;
     document.getElementById('profHandle').textContent = '@' + p.username;
     document.getElementById('profEmail').textContent = p.email || '';
     const count = state.myResults.length;
@@ -1351,28 +1343,140 @@
     }
     document.getElementById('profileModal').classList.remove('hidden');
   }
-  function closeProfileModal() {
-    document.getElementById('profileModal').classList.add('hidden');
-  }
+  function closeProfileModal() { document.getElementById('profileModal').classList.add('hidden'); }
+
   async function markPersonalMsgRead() {
     document.getElementById('personalMsgBanner').classList.add('hidden');
-    if (state.user && db) {
-      db.ref('users/' + state.user.uid + '/personalMessage/unread').set(false).catch(() => {});
+    document.getElementById('hdrMsgDot').classList.add('hidden');
+    if (state.userProfile) {
+      await rtdbPatch('users/' + state.userProfile.uid + '/personalMessage', { unread: false }).catch(() => {});
     }
   }
-  async function signOutUser() {
-    closeProfileModal();
-    if (auth) await auth.signOut();
-    showToast('Signed out');
+
+  // ==================== RELIABLE LIVE DATA SYNC (HTTPS REST) ====================
+  async function syncAllData(showMsg = false) {
+    try {
+      const [cfg, vids, books, mcqs, notices, results, freshUser] = await Promise.all([
+        rtdbGet('siteConfig').catch(() => null),
+        rtdbGet('videos').catch(() => null),
+        rtdbGet('ebooks').catch(() => null),
+        rtdbGet('mockTests').catch(() => null),
+        rtdbGet('notices').catch(() => null),
+        rtdbGet('results').catch(() => null),
+        state.userProfile ? rtdbGet('users/' + state.userProfile.uid).catch(() => null) : Promise.resolve(null)
+      ]);
+
+      if (cfg && typeof cfg === 'object') {
+        state.siteConfig = { ...state.siteConfig, ...cfg };
+        applySiteConfig();
+      }
+      if (freshUser && freshUser.uid) {
+        state.userProfile = freshUser;
+        updateProfileUI();
+      }
+
+      state.videos = vids ? Object.entries(vids).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
+      state.ebooks = books ? Object.entries(books).map(([id, e]) => ({ id, ...e })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : [];
+      state.mockTests = mcqs ? Object.entries(mcqs).map(([id, m]) => ({ id, ...m })) : [];
+      state.notices = notices
+        ? Object.entries(notices).map(([id, n]) => ({ id, ...n })).filter(n => n.active !== false)
+            .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0))
+        : [];
+
+      if (results && state.userProfile) {
+        state.myResults = Object.entries(results).map(([id, r]) => ({ id, ...r }))
+          .filter(r => r.uid === state.userProfile.uid)
+          .sort((a, b) => (b.date || 0) - (a.date || 0));
+      }
+
+      document.getElementById('statHomeVideos').textContent = state.videos.length;
+      document.getElementById('statHomeEbooks').textContent = state.ebooks.length;
+      document.getElementById('statHomeMcqs').textContent = state.mockTests.length;
+
+      renderNotices();
+      renderHomeVideos();
+      renderVideos();
+      renderEbooks();
+      renderMockSubjects();
+      renderMyResults();
+      if (state.currentVideo) {
+        renderUpNext();
+        syncVideoEngagement(state.currentVideo.id);
+      }
+      if (showMsg) showToast('Synced live updates!');
+    } catch (e) {
+      if (showMsg) showToast('Sync failed — check internet');
+    }
   }
 
-  // ==================== RENDER NOTICES ====================
+  function applySiteConfig() {
+    const c = state.siteConfig;
+    document.getElementById('navAppName').textContent = c.appName || 'HSLC Learning Hub';
+    document.getElementById('gateAppName').textContent = c.appName || 'HSLC Learning Hub';
+    document.getElementById('heroBadgeText').textContent = c.heroBadge || 'ASSEB HSLC 2027 • Live Learning Portal';
+    document.getElementById('heroTitleText').textContent = c.heroTitle || 'Master Class 10 with Clarity & Confidence';
+    document.getElementById('heroSubtitleText').textContent = c.heroSubtitle || '';
+    document.getElementById('maintenanceText').textContent = c.maintenanceMessage || 'Under maintenance.';
+    document.getElementById('maintenanceOverlay').classList.toggle('hidden', !c.maintenanceMode);
+
+    document.getElementById('contactEduName').textContent = c.educatorName || 'Sabiha Farhin Laskar';
+    const cleanPhone = (c.educatorPhone || '+916000622706').replace(/[^0-9+]/g, '');
+    const waPhone = cleanPhone.replace(/^\+/, '');
+    document.getElementById('linkEduPhone').href = 'tel:' + cleanPhone;
+    document.getElementById('linkEduPhone').querySelector('span').textContent = 'Call: ' + (c.educatorPhone || '+91 60006 22706');
+    document.getElementById('linkEduWa').href = 'https://wa.me/' + waPhone;
+    document.getElementById('linkEduWa').querySelector('span').textContent = 'WhatsApp: ' + (c.educatorPhone || '+91 60006 22706');
+    const ig = (c.educatorInstagram || 'sabihafarhin').replace(/^@/, '');
+    document.getElementById('linkEduIg').href = 'https://instagram.com/' + ig;
+    document.getElementById('linkEduIg').querySelector('span').textContent = 'Instagram: @' + ig;
+    document.getElementById('linkEduEmail').href = 'mailto:' + (c.educatorEmail || 'mim.laskar.140@gmail.com');
+    document.getElementById('linkEduEmail').querySelector('span').textContent = 'Email: ' + (c.educatorEmail || 'mim.laskar.140@gmail.com');
+
+    document.getElementById('ytCommentsWrapper').classList.toggle('hidden', c.allowComments === false);
+    document.getElementById('btnVideoLike').classList.toggle('hidden', c.allowLikes === false);
+  }
+
+  // ==================== NAVIGATION & ANDROID BACK ====================
+  function navigateTo(tab, fromPop = false) {
+    if (!['home', 'videos', 'ebooks', 'mock', 'contact'].includes(tab)) tab = 'home';
+    state.tab = tab;
+    document.querySelectorAll('.tab-view').forEach(s => s.classList.add('hidden'));
+    const target = document.getElementById('tab-' + tab);
+    if (target) {
+      target.classList.remove('hidden');
+      target.classList.remove('anim-view');
+      void target.offsetWidth;
+      target.classList.add('anim-view');
+    }
+    document.querySelectorAll('.desk-nav').forEach(b => {
+      const a = b.dataset.nav === tab;
+      b.className = 'desk-nav px-3.5 py-1.5 rounded-full text-xs font-semibold transition ' +
+        (a ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-300');
+    });
+    document.querySelectorAll('.mob-nav').forEach(b => {
+      const a = b.dataset.mnav === tab;
+      b.className = 'mob-nav flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold ' +
+        (a ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400');
+    });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (!fromPop) { try { history.pushState({ tab }, '', '#' + tab); } catch {} }
+  }
+
+  window.addEventListener('popstate', (ev) => {
+    if (!document.getElementById('devPhotoModal').classList.contains('hidden')) { closeProtectedDevPhoto(); return; }
+    if (!document.getElementById('pdfModal').classList.contains('hidden')) { closePdfModal(); return; }
+    if (!document.getElementById('profileModal').classList.contains('hidden')) { closeProfileModal(); return; }
+    if (state.playerMode === 'expanded') { minimizeVideoPlayer(); return; }
+    const t = (ev.state && ev.state.tab) || (location.hash.replace('#', '')) || 'home';
+    navigateTo(t, true);
+  });
+
+  // ==================== NOTICES ====================
   function renderNotices() {
     const list = document.getElementById('noticesList');
-    const badge = document.getElementById('noticeCountBadge');
-    badge.textContent = state.notices.length ? state.notices.length + ' active' : 'No active notices';
+    document.getElementById('noticeCountBadge').textContent = state.notices.length ? state.notices.length + ' active' : 'No active notices';
     if (!state.notices.length) {
-      list.innerHTML = `<div class="sm:col-span-2 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">No notices posted yet. Important exam dates and mock test schedules will appear here.</div>`;
+      list.innerHTML = `<div class="sm:col-span-2 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">No notices posted yet.</div>`;
       return;
     }
     const catStyles = {
@@ -1382,10 +1486,10 @@
       'Info': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
     };
     list.innerHTML = state.notices.map((n, i) => `
-      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border ${n.pinned ? 'border-indigo-400/70 dark:border-indigo-500/60 shadow-sm' : 'border-slate-200 dark:border-slate-800'} space-y-2 anim-card" style="animation-delay:${i * 40}ms">
+      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border ${n.pinned ? 'border-indigo-400/70 shadow-sm' : 'border-slate-200 dark:border-slate-800'} space-y-2 anim-card" style="animation-delay:${i * 35}ms">
         <div class="flex items-center justify-between gap-2">
-          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${catStyles[n.category] || catStyles.Info}">${esc(n.category || 'Notice')}</span>
-          <span class="text-[11px] font-medium text-slate-400">${n.pinned ? '📌 Pinned • ' : ''}${fmtDateShort(n.createdAt)}</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${catStyles[n.category] || catStyles.Info}">${esc(n.category || 'Notice')}</span>
+          <span class="text-[11px] text-slate-400">${n.pinned ? '📌 Pinned • ' : ''}${fmtDateShort(n.createdAt)}</span>
         </div>
         <h3 class="font-bold text-sm leading-snug">${esc(n.title)}</h3>
         <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed whitespace-pre-line">${esc(n.body)}</p>
@@ -1394,13 +1498,12 @@
     `).join('');
   }
 
-  // ==================== RENDER VIDEOS ====================
+  // ==================== VIDEOS & BULLETPROOF YOUTUBE PLAYER ====================
   function videoCardHTML(v, i) {
-    const thumb = v.thumb || '';
     return `
-      <article onclick="openVideoById('${esc(v.id)}')" class="cursor-pointer rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden hover:border-indigo-400 transition shadow-sm anim-card group" style="animation-delay:${(i % 6) * 35}ms">
+      <article onclick="openVideoById('${esc(v.id)}')" class="cursor-pointer rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden hover:border-indigo-400 transition shadow-sm anim-card group" style="animation-delay:${(i % 6) * 30}ms">
         <div class="relative aspect-video bg-slate-900 overflow-hidden">
-          ${thumb ? `<img src="${esc(thumb)}" alt="${esc(v.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />` : `<div class="w-full h-full bg-gradient-to-br from-slate-800 to-indigo-950 flex items-center justify-center text-white/40 font-display font-extrabold text-lg">${esc(v.subject || 'Lecture')}</div>`}
+          ${v.thumb ? `<img src="${esc(v.thumb)}" alt="${esc(v.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />` : `<div class="w-full h-full bg-gradient-to-br from-slate-800 to-indigo-950 flex items-center justify-center text-white/40 font-display font-extrabold text-lg">${esc(v.subject || 'Lecture')}</div>`}
           <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
             <div class="w-12 h-12 rounded-full bg-black/65 text-white flex items-center justify-center group-hover:bg-ytred transition">
               <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -1430,25 +1533,19 @@
     document.getElementById('videoSubjectChips').innerHTML = subjects.map(s => `
       <button type="button" onclick="state.videoSubject='${esc(s)}';renderVideos()" class="px-3.5 py-1.5 rounded-full text-xs font-bold flex-shrink-0 transition ${state.videoSubject === s ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'}">${esc(s)}</button>
     `).join('');
-
     const q = (document.getElementById('videoSearchInput').value || '').trim().toLowerCase();
     const list = state.videos.filter(v =>
       (state.videoSubject === 'All' || v.subject === state.videoSubject) &&
       (!q || (v.title || '').toLowerCase().includes(q) || (v.chapter || '').toLowerCase().includes(q) || (v.subject || '').toLowerCase().includes(q))
     );
     const grid = document.getElementById('videosGrid');
-    if (!list.length) {
-      grid.innerHTML = `<div class="sm:col-span-2 lg:col-span-3 p-10 rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">No matching video lectures found.</div>`;
-      return;
-    }
-    grid.innerHTML = list.map((v, i) => videoCardHTML(v, i)).join('');
+    grid.innerHTML = list.length ? list.map((v, i) => videoCardHTML(v, i)).join('') : `<div class="sm:col-span-2 lg:col-span-3 p-10 rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">No matching video lectures found.</div>`;
   }
 
-  // ==================== YOUTUBE VIDEO PLAYER + MINI-PLAYER + DOUBLE-TAP 10s ====================
   function getEmbedUrl(url) {
     if (!url) return null;
     const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-    if (yt) return 'https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&rel=0&modestbranding=1';
+    if (yt) return 'https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
     const gd = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
     if (gd) return 'https://drive.google.com/file/d/' + gd[1] + '/preview';
     return null;
@@ -1461,8 +1558,11 @@
 
     const videoEl = document.getElementById('ytVideoEl');
     const iframeEl = document.getElementById('ytIframeEl');
-    const embed = getEmbedUrl(v.url);
+    const errEl = document.getElementById('ytErrorOverlay');
+    errEl.classList.add('hidden');
+    document.getElementById('ytDirectFallbackLink').href = v.url || '#';
 
+    const embed = getEmbedUrl(v.url);
     videoEl.pause();
     iframeEl.src = '';
 
@@ -1475,17 +1575,22 @@
       document.getElementById('ytBottomBar').classList.add('hidden');
       document.getElementById('ytDoubleTapLayer').classList.add('hidden');
       document.getElementById('ytMiniPlayBtn').classList.add('hidden');
+      document.getElementById('ytControlsOverlay').style.opacity = '1';
+      document.getElementById('ytControlsOverlay').classList.remove('bg-gradient-to-b', 'from-black/65', 'via-transparent', 'to-black/80');
     } else {
       state.isMp4 = true;
       iframeEl.classList.add('hidden');
       videoEl.classList.remove('hidden');
       videoEl.src = v.url;
+      videoEl.load();
       videoEl.playbackRate = state.speeds[state.speedIdx];
       document.getElementById('ytCenterControl').classList.remove('hidden');
       document.getElementById('ytBottomBar').classList.remove('hidden');
       document.getElementById('ytDoubleTapLayer').classList.remove('hidden');
       document.getElementById('ytMiniPlayBtn').classList.remove('hidden');
-      videoEl.play().catch(() => {});
+      document.getElementById('ytControlsOverlay').classList.add('bg-gradient-to-b', 'from-black/65', 'via-transparent', 'to-black/80');
+      const p = videoEl.play();
+      if (p && p.catch) p.catch(() => {});
     }
 
     document.getElementById('ytOverlayTitle').textContent = v.title || '';
@@ -1497,9 +1602,9 @@
 
     expandVideoPlayer();
     updateBookmarkBtnUI();
-    attachVideoEngagementListeners(v.id);
+    syncVideoEngagement(v.id);
     renderUpNext();
-    showControlsTemporarily();
+    if (state.isMp4) showControlsTemporarily();
   }
 
   function expandVideoPlayer() {
@@ -1510,36 +1615,29 @@
     document.body.style.overflow = 'hidden';
     try { history.pushState({ tab: state.tab, videoExpanded: true }, '', '#' + state.tab); } catch {}
   }
-
-  function minimizeVideoPlayer(fromPop = false) {
+  function minimizeVideoPlayer() {
     const shell = document.getElementById('ytWatchShell');
     shell.classList.remove('yt-hidden', 'yt-expanded');
     shell.classList.add('yt-mini');
     state.playerMode = 'mini';
     document.body.style.overflow = '';
   }
-
   function closeVideoPlayer() {
     const shell = document.getElementById('ytWatchShell');
     shell.classList.remove('yt-expanded', 'yt-mini');
     shell.classList.add('yt-hidden');
     state.playerMode = 'hidden';
     document.body.style.overflow = '';
-    const videoEl = document.getElementById('ytVideoEl');
-    videoEl.pause();
-    videoEl.removeAttribute('src');
-    videoEl.load();
+    const v = document.getElementById('ytVideoEl');
+    v.pause(); v.removeAttribute('src'); v.load();
     document.getElementById('ytIframeEl').src = '';
-    detachVideoEngagementListeners();
   }
-
   function togglePlayPause() {
     const v = document.getElementById('ytVideoEl');
     if (!state.isMp4) return;
     if (v.paused) v.play().catch(() => {}); else v.pause();
     showControlsTemporarily();
   }
-
   function syncPlayIcons() {
     const paused = document.getElementById('ytVideoEl').paused;
     document.getElementById('ytCenterPlayIcon').classList.toggle('hidden', !paused);
@@ -1549,7 +1647,6 @@
     document.getElementById('ytMiniPlayIcon').classList.toggle('hidden', !paused);
     document.getElementById('ytMiniPauseIcon').classList.toggle('hidden', paused);
   }
-
   function seekBySeconds(delta) {
     const v = document.getElementById('ytVideoEl');
     if (!state.isMp4 || !isFinite(v.duration)) return;
@@ -1561,64 +1658,53 @@
     clearTimeout(el._rt);
     el._rt = setTimeout(() => el.classList.add('hidden'), 650);
   }
-
   function seekVideoFromScrubber(val) {
     const v = document.getElementById('ytVideoEl');
     if (isFinite(v.duration)) v.currentTime = (val / 100) * v.duration;
   }
-
   function toggleMute() {
     const v = document.getElementById('ytVideoEl');
     v.muted = !v.muted;
     document.getElementById('ytVolOn').classList.toggle('hidden', v.muted);
     document.getElementById('ytVolOff').classList.toggle('hidden', !v.muted);
   }
-
   function cyclePlaybackSpeed() {
     state.speedIdx = (state.speedIdx + 1) % state.speeds.length;
     const rate = state.speeds[state.speedIdx];
     document.getElementById('ytVideoEl').playbackRate = rate;
     document.getElementById('ytSpeedBtn').textContent = rate + 'x';
   }
-
   function toggleFullscreen() {
-    const box = document.getElementById('ytPlayerInner');
+    const box = document.getElementById('ytPlayerAspect');
     if (!document.fullscreenElement && !document.webkitFullscreenElement) {
       (box.requestFullscreen || box.webkitRequestFullscreen || (() => {})).call(box);
     } else {
       (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
     }
   }
-
   function showControlsTemporarily() {
     const ov = document.getElementById('ytControlsOverlay');
     ov.style.opacity = '1';
-    ov.style.pointerEvents = 'auto';
     clearTimeout(state.controlsTimer);
     if (state.isMp4 && !document.getElementById('ytVideoEl').paused) {
-      state.controlsTimer = setTimeout(() => {
-        ov.style.opacity = '0';
-        ov.style.pointerEvents = 'none';
-      }, 2800);
+      state.controlsTimer = setTimeout(() => { ov.style.opacity = '0'; }, 2800);
     }
   }
-
   function toggleControlsVisibility() {
     const ov = document.getElementById('ytControlsOverlay');
-    if (ov.style.opacity === '0') {
-      showControlsTemporarily();
-    } else {
-      clearTimeout(state.controlsTimer);
-      ov.style.opacity = '0';
-      ov.style.pointerEvents = 'none';
-    }
+    if (ov.style.opacity === '0') showControlsTemporarily();
+    else { clearTimeout(state.controlsTimer); ov.style.opacity = '0'; }
   }
 
-  // Wire Double-Tap / Double-Click Seek (-10s Left / +10s Right)
   function initYouTubeGestures() {
     const vEl = document.getElementById('ytVideoEl');
     vEl.addEventListener('play', () => { syncPlayIcons(); showControlsTemporarily(); });
     vEl.addEventListener('pause', () => { syncPlayIcons(); showControlsTemporarily(); });
+    vEl.addEventListener('error', () => {
+      if (state.isMp4 && state.playerMode !== 'hidden') {
+        document.getElementById('ytErrorOverlay').classList.remove('hidden');
+      }
+    });
     vEl.addEventListener('timeupdate', () => {
       if (!isFinite(vEl.duration)) return;
       document.getElementById('ytScrubber').value = (vEl.currentTime / vEl.duration) * 100;
@@ -1627,8 +1713,7 @@
 
     function bindZone(elId, delta) {
       const el = document.getElementById(elId);
-      let lastTap = 0;
-      let singleTimer = null;
+      let lastTap = 0, singleTimer = null;
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         const now = Date.now();
@@ -1639,7 +1724,7 @@
           else togglePlayPause();
         } else {
           lastTap = now;
-          singleTimer = setTimeout(() => { toggleControlsVisibility(); }, 250);
+          singleTimer = setTimeout(() => toggleControlsVisibility(), 240);
         }
       });
     }
@@ -1647,7 +1732,6 @@
     bindZone('ytTapCenter', 0);
     bindZone('ytTapRight', 10);
 
-    // Desktop YouTube Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
       if (state.playerMode !== 'expanded' || !state.isMp4) return;
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
@@ -1660,85 +1744,80 @@
     });
   }
 
-  // ==================== VIDEO LIKES & COMMENTS (LIVE FIREBASE) ====================
-  function detachVideoEngagementListeners() {
-    if (state.activeLikesRef) { state.activeLikesRef.off(); state.activeLikesRef = null; }
-    if (state.activeCommentsRef) { state.activeCommentsRef.off(); state.activeCommentsRef = null; }
-  }
-
-  function attachVideoEngagementListeners(videoId) {
-    detachVideoEngagementListeners();
-    if (!db) return;
-    state.activeLikesRef = db.ref('videoLikes/' + videoId);
-    state.activeLikesRef.on('value', (snap) => {
-      state.currentVideoLikes = snap.val() || {};
+  // ==================== LIKES & COMMENTS (HTTPS REST) ====================
+  async function syncVideoEngagement(vid) {
+    try {
+      const [likes, comments] = await Promise.all([
+        rtdbGet('videoLikes/' + vid).catch(() => ({})),
+        rtdbGet('videoComments/' + vid).catch(() => ({}))
+      ]);
+      state.currentVideoLikes = likes || {};
+      state.currentVideoComments = comments
+        ? Object.entries(comments).map(([id, c]) => ({ id, ...c }))
+            .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0))
+        : [];
       updateLikeButtonUI();
-    });
-    state.activeCommentsRef = db.ref('videoComments/' + videoId);
-    state.activeCommentsRef.on('value', (snap) => {
-      const val = snap.val() || {};
-      state.currentVideoComments = Object.entries(val).map(([id, c]) => ({ id, ...c }))
-        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0));
       renderVideoComments();
-    });
+    } catch {}
   }
 
   function updateLikeButtonUI() {
     const count = Object.keys(state.currentVideoLikes || {}).length;
-    const liked = !!(state.user && state.currentVideoLikes && state.currentVideoLikes[state.user.uid]);
+    const liked = !!(state.userProfile && state.currentVideoLikes[state.userProfile.uid]);
     document.getElementById('videoLikeCount').textContent = count;
     const btn = document.getElementById('btnVideoLike');
     const icon = document.getElementById('iconLikeThumb');
+    btn.className = liked
+      ? 'flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-600 text-white text-xs font-bold transition flex-shrink-0'
+      : 'flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold transition flex-shrink-0';
+    icon.setAttribute('fill', liked ? 'currentColor' : 'none');
+  }
+
+  async function toggleVideoLike() {
+    if (!state.currentVideo || !state.userProfile || state.siteConfig.allowLikes === false) return;
+    const uid = state.userProfile.uid;
+    const vid = state.currentVideo.id;
+    const liked = !!state.currentVideoLikes[uid];
+    const icon = document.getElementById('iconLikeThumb');
+    icon.classList.remove('anim-like-pop'); void icon.offsetWidth; icon.classList.add('anim-like-pop');
     if (liked) {
-      btn.className = 'flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-600 text-white text-xs font-bold transition flex-shrink-0';
-      icon.setAttribute('fill', 'currentColor');
+      delete state.currentVideoLikes[uid];
+      updateLikeButtonUI();
+      await rtdbDelete(`videoLikes/${vid}/${uid}`).catch(() => {});
     } else {
-      btn.className = 'flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition flex-shrink-0';
-      icon.setAttribute('fill', 'none');
+      state.currentVideoLikes[uid] = true;
+      updateLikeButtonUI();
+      await rtdbPut(`videoLikes/${vid}/${uid}`, true).catch(() => {});
     }
   }
 
-  function toggleVideoLike() {
-    if (!state.currentVideo || state.siteConfig.allowLikes === false) return;
-    requireSignIn(async () => {
-      const uid = state.user.uid;
-      const vid = state.currentVideo.id;
-      const liked = !!(state.currentVideoLikes && state.currentVideoLikes[uid]);
-      const icon = document.getElementById('iconLikeThumb');
-      icon.classList.remove('anim-like-pop');
-      void icon.offsetWidth;
-      icon.classList.add('anim-like-pop');
-      if (liked) await db.ref('videoLikes/' + vid + '/' + uid).remove();
-      else await db.ref('videoLikes/' + vid + '/' + uid).set(true);
-    }, 'Sign in with Google to like this lecture.');
-  }
-
-  function submitVideoComment(e) {
+  async function submitVideoComment(e) {
     e.preventDefault();
-    if (!state.currentVideo || state.siteConfig.allowComments === false) return;
+    if (!state.currentVideo || !state.userProfile || state.siteConfig.allowComments === false) return;
     const inp = document.getElementById('ytCommentInput');
     const text = inp.value.trim();
     if (!text) return;
-    requireSignIn(async () => {
-      const p = state.userProfile;
-      await db.ref('videoComments/' + state.currentVideo.id).push({
-        uid: state.user.uid,
-        fullName: p.fullName,
-        username: p.username,
-        photoURL: p.photoURL || '',
-        text,
-        createdAt: Date.now(),
-        isAdmin: false,
-        pinned: false
-      });
-      inp.value = '';
-      showToast('Comment posted!');
-    }, 'Sign in with Google to post comments.');
+    const p = state.userProfile;
+    const payload = {
+      uid: p.uid,
+      fullName: p.fullName,
+      username: p.username,
+      photoURL: p.photoURL || '',
+      text,
+      createdAt: Date.now(),
+      isAdmin: false,
+      pinned: false
+    };
+    inp.value = '';
+    await rtdbPost('videoComments/' + state.currentVideo.id, payload);
+    await syncVideoEngagement(state.currentVideo.id);
+    showToast('Comment posted!');
   }
 
-  async function deleteOwnComment(commentId) {
-    if (!state.currentVideo || !db) return;
-    await db.ref('videoComments/' + state.currentVideo.id + '/' + commentId).remove();
+  async function deleteOwnComment(cid) {
+    if (!state.currentVideo) return;
+    await rtdbDelete(`videoComments/${state.currentVideo.id}/${cid}`);
+    await syncVideoEngagement(state.currentVideo.id);
     showToast('Comment deleted');
   }
 
@@ -1746,7 +1825,7 @@
     const list = document.getElementById('ytCommentsList');
     document.getElementById('ytCommentCount').textContent = '(' + state.currentVideoComments.length + ')';
     if (!state.currentVideoComments.length) {
-      list.innerHTML = `<div class="text-xs text-slate-500 text-center py-3">No comments yet. Be the first to ask a doubt or share feedback!</div>`;
+      list.innerHTML = `<div class="text-xs text-slate-500 text-center py-3">No comments yet. Ask a doubt or share feedback!</div>`;
       return;
     }
     list.innerHTML = state.currentVideoComments.map(c => `
@@ -1763,7 +1842,7 @@
             <span class="text-[10px] text-slate-400 ml-auto">${fmtDateShort(c.createdAt)}</span>
           </div>
           <p class="text-xs text-slate-700 dark:text-slate-300 mt-1 leading-relaxed break-words">${esc(c.text)}</p>
-          ${state.user && c.uid === state.user.uid ? `<button type="button" onclick="deleteOwnComment('${esc(c.id)}')" class="text-[10px] font-bold text-rose-500 mt-1 hover:underline">Delete</button>` : ''}
+          ${state.userProfile && c.uid === state.userProfile.uid ? `<button type="button" onclick="deleteOwnComment('${esc(c.id)}')" class="text-[10px] font-bold text-rose-500 mt-1 hover:underline">Delete</button>` : ''}
         </div>
       </div>
     `).join('');
@@ -1771,12 +1850,7 @@
 
   function renderUpNext() {
     const others = state.videos.filter(v => !state.currentVideo || v.id !== state.currentVideo.id);
-    const box = document.getElementById('ytUpNextList');
-    if (!others.length) {
-      box.innerHTML = `<div class="text-xs text-slate-500">No more lectures in queue.</div>`;
-      return;
-    }
-    box.innerHTML = others.map(v => `
+    document.getElementById('ytUpNextList').innerHTML = others.length ? others.map(v => `
       <div onclick="openVideoById('${esc(v.id)}')" class="cursor-pointer flex items-center gap-3 p-2 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-900 transition">
         <div class="w-32 aspect-video rounded-xl bg-slate-900 overflow-hidden flex-shrink-0 relative">
           ${v.thumb ? `<img src="${esc(v.thumb)}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center text-[10px] font-bold text-white/50">${esc(v.subject || 'Video')}</div>`}
@@ -1787,13 +1861,12 @@
           <div class="text-[11px] text-slate-500 mt-0.5 truncate">${esc(v.subject || '')}${v.chapter ? ' • ' + esc(v.chapter) : ''}</div>
         </div>
       </div>
-    `).join('');
+    `).join('') : `<div class="text-xs text-slate-500">No more lectures in queue.</div>`;
   }
 
   function updateBookmarkBtnUI() {
     if (!state.currentVideo) return;
-    const saved = state.bookmarks.includes(state.currentVideo.id);
-    document.getElementById('videoSaveLabel').textContent = saved ? 'Saved' : 'Save';
+    document.getElementById('videoSaveLabel').textContent = state.bookmarks.includes(state.currentVideo.id) ? 'Saved' : 'Save';
   }
   function toggleVideoBookmark() {
     if (!state.currentVideo) return;
@@ -1806,16 +1879,11 @@
   }
   function shareCurrentVideo() {
     if (!state.currentVideo) return;
-    const text = state.currentVideo.title + ' — HSLC Learning Hub';
-    if (navigator.share) {
-      navigator.share({ title: state.currentVideo.title, text, url: location.href }).catch(() => {});
-    } else {
-      try { navigator.clipboard.writeText(location.href); } catch {}
-      showToast('Link copied!');
-    }
+    if (navigator.share) navigator.share({ title: state.currentVideo.title, url: location.href }).catch(() => {});
+    else { try { navigator.clipboard.writeText(location.href); } catch {} showToast('Link copied!'); }
   }
 
-  // ==================== EBOOKS & IN-APP PDF VIEWER ====================
+  // ==================== EBOOKS & PDF VIEWER ====================
   function buildPdfViewerUrl(rawUrl) {
     if (!rawUrl) return '';
     const gd = rawUrl.match(/drive\.google\.com\/file\/d\/([^/]+)/);
@@ -1824,25 +1892,18 @@
     if (gdId) return 'https://drive.google.com/file/d/' + gdId[1] + '/preview';
     return 'https://docs.google.com/gview?embedded=true&url=' + encodeURIComponent(rawUrl);
   }
-
   function renderEbooks() {
     const subjects = ['All', ...new Set(state.ebooks.map(e => e.subject).filter(Boolean))];
     document.getElementById('ebookSubjectChips').innerHTML = subjects.map(s => `
       <button type="button" onclick="state.ebookSubject='${esc(s)}';renderEbooks()" class="px-3.5 py-1.5 rounded-full text-xs font-bold flex-shrink-0 transition ${state.ebookSubject === s ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'}">${esc(s)}</button>
     `).join('');
-
     const q = (document.getElementById('ebookSearchInput').value || '').trim().toLowerCase();
     const list = state.ebooks.filter(e =>
       (state.ebookSubject === 'All' || e.subject === state.ebookSubject) &&
       (!q || (e.title || '').toLowerCase().includes(q) || (e.subject || '').toLowerCase().includes(q))
     );
-    const grid = document.getElementById('ebooksGrid');
-    if (!list.length) {
-      grid.innerHTML = `<div class="sm:col-span-2 lg:col-span-3 p-10 rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">No eBooks or PDF notes published yet.</div>`;
-      return;
-    }
-    grid.innerHTML = list.map((e, i) => `
-      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-4 shadow-sm anim-card" style="animation-delay:${(i % 6) * 35}ms">
+    document.getElementById('ebooksGrid').innerHTML = list.length ? list.map((e, i) => `
+      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-4 shadow-sm anim-card" style="animation-delay:${(i % 6) * 30}ms">
         <div class="space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">${esc(e.subject || 'PDF')}</span>
@@ -1856,21 +1917,19 @@
           <a href="${esc(e.url)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Open</a>
         </div>
       </div>
-    `).join('');
+    `).join('') : `<div class="sm:col-span-2 lg:col-span-3 p-10 rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">No eBooks or PDF notes published yet.</div>`;
   }
-
   function openPdfModal(id) {
     const e = state.ebooks.find(x => x.id === id);
     if (!e) return;
-    document.getElementById('pdfModalTitle').textContent = e.title || 'PDF Document';
-    document.getElementById('pdfModalSub').textContent = e.subject || 'HSLC Study Material';
+    document.getElementById('pdfModalTitle').textContent = e.title || 'PDF';
+    document.getElementById('pdfModalSub').textContent = e.subject || 'HSLC Notes';
     document.getElementById('pdfExternalLink').href = e.url;
     document.getElementById('pdfIframe').src = buildPdfViewerUrl(e.url);
     document.getElementById('pdfModal').classList.remove('hidden');
     document.body.style.overflow = 'hidden';
     try { history.pushState({ tab: state.tab, pdf: true }, '', '#' + state.tab); } catch {}
   }
-
   function closePdfModal() {
     document.getElementById('pdfModal').classList.add('hidden');
     document.getElementById('pdfIframe').src = '';
@@ -1885,10 +1944,9 @@
       return;
     }
     if (!state.mockTests.length) {
-      grid.innerHTML = `<div class="sm:col-span-2 lg:col-span-3 p-10 rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">No mock tests published yet. Check back soon!</div>`;
+      grid.innerHTML = `<div class="sm:col-span-2 lg:col-span-3 p-10 rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">No mock tests published yet.</div>`;
       return;
     }
-    // Group strictly by Subject
     const groups = {};
     state.mockTests.forEach(q => {
       const sub = (q.subject || 'General').trim();
@@ -1896,20 +1954,12 @@
       groups[sub].questions.push(q);
       if (q.chapter) groups[sub].chapters.add(q.chapter);
     });
-
-    const palette = [
-      'from-indigo-600 to-violet-600',
-      'from-emerald-600 to-teal-600',
-      'from-rose-600 to-pink-600',
-      'from-amber-500 to-orange-600',
-      'from-sky-600 to-blue-600'
-    ];
-
+    const palette = ['from-indigo-600 to-violet-600', 'from-emerald-600 to-teal-600', 'from-rose-600 to-pink-600', 'from-amber-500 to-orange-600', 'from-sky-600 to-blue-600'];
     grid.innerHTML = Object.values(groups).map((g, idx) => {
       const past = state.myResults.filter(r => r.subject === g.subject);
       const best = past.length ? Math.max(...past.map(r => r.percent || 0)) : null;
       return `
-        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm flex flex-col justify-between anim-card" style="animation-delay:${idx * 45}ms">
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm flex flex-col justify-between anim-card" style="animation-delay:${idx * 40}ms">
           <div class="p-5 bg-gradient-to-br ${palette[idx % palette.length]} text-white">
             <div class="text-[11px] font-bold uppercase tracking-wider text-white/80">Subject Mock Test</div>
             <h3 class="text-xl font-extrabold font-display mt-1">${esc(g.subject)}</h3>
@@ -1932,13 +1982,9 @@
 
   function renderMyResults() {
     const sec = document.getElementById('myResultsSection');
-    const list = document.getElementById('myResultsList');
-    if (!state.myResults.length) {
-      sec.classList.add('hidden');
-      return;
-    }
+    if (!state.myResults.length) { sec.classList.add('hidden'); return; }
     sec.classList.remove('hidden');
-    list.innerHTML = state.myResults.slice(0, 6).map(r => `
+    document.getElementById('myResultsList').innerHTML = state.myResults.slice(0, 6).map(r => `
       <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
         <div class="min-w-0">
           <div class="font-bold text-sm truncate">${esc(r.subject)}</div>
@@ -1950,33 +1996,22 @@
   }
 
   function startSubjectMockTest(subject) {
-    const run = () => {
-      const items = state.mockTests.filter(q => (q.subject || 'General').trim() === subject);
-      if (!items.length) { showToast('No questions in this subject yet.'); return; }
-      state.quizSubject = subject;
-      state.quizItems = items;
-      state.quizIndex = 0;
-      state.quizAnswers = {};
-      state.quizStartTime = Date.now();
-
-      document.getElementById('mockSubjectsView').classList.add('hidden');
-      document.getElementById('mockResultView').classList.add('hidden');
-      document.getElementById('mockQuizView').classList.remove('hidden');
-      document.getElementById('quizSubjectLabel').textContent = subject + ' • ' + items.length + ' Marks';
-
-      clearInterval(state.quizTimerId);
-      state.quizTimerId = setInterval(() => {
-        const s = Math.floor((Date.now() - state.quizStartTime) / 1000);
-        document.getElementById('quizTimer').textContent = fmtTime(s);
-      }, 1000);
-      renderQuizQuestion();
-    };
-
-    if (state.siteConfig.requireLoginForTests !== false) {
-      requireSignIn(run, 'Sign in with Google so your Full Name and @username are saved on your official Mock Test result.');
-    } else {
-      run();
-    }
+    const items = state.mockTests.filter(q => (q.subject || 'General').trim() === subject);
+    if (!items.length) return;
+    state.quizSubject = subject;
+    state.quizItems = items;
+    state.quizIndex = 0;
+    state.quizAnswers = {};
+    state.quizStartTime = Date.now();
+    document.getElementById('mockSubjectsView').classList.add('hidden');
+    document.getElementById('mockResultView').classList.add('hidden');
+    document.getElementById('mockQuizView').classList.remove('hidden');
+    document.getElementById('quizSubjectLabel').textContent = subject + ' • ' + items.length + ' Marks';
+    clearInterval(state.quizTimerId);
+    state.quizTimerId = setInterval(() => {
+      document.getElementById('quizTimer').textContent = fmtTime(Math.floor((Date.now() - state.quizStartTime) / 1000));
+    }, 1000);
+    renderQuizQuestion();
   }
 
   function renderQuizQuestion() {
@@ -1986,52 +2021,30 @@
     document.getElementById('quizProgressBar').style.width = (((state.quizIndex + 1) / total) * 100) + '%';
     document.getElementById('quizChapterPill').textContent = q.chapter || state.quizSubject;
     document.getElementById('quizQuestionText').textContent = q.question;
-
     const chosen = state.quizAnswers[state.quizIndex];
-    const opts = Array.isArray(q.options) ? q.options : [];
     const labels = ['A', 'B', 'C', 'D'];
-    document.getElementById('quizOptionsBox').innerHTML = opts.map((opt, idx) => {
-      const selected = chosen === idx;
+    document.getElementById('quizOptionsBox').innerHTML = (q.options || []).map((opt, idx) => {
+      const sel = chosen === idx;
       return `
-        <button type="button" onclick="selectQuizOption(${idx})" class="w-full text-left p-3.5 rounded-2xl border text-sm font-medium flex items-center gap-3 transition ${selected ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-900 dark:text-indigo-100 ring-1 ring-indigo-500' : 'border-slate-200 dark:border-slate-800 hover:border-indigo-300 bg-slate-50/50 dark:bg-slate-950'}">
-          <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold flex-shrink-0 ${selected ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}">${labels[idx] || idx + 1}</span>
+        <button type="button" onclick="selectQuizOption(${idx})" class="w-full text-left p-3.5 rounded-2xl border text-sm font-medium flex items-center gap-3 transition ${sel ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-500/15 ring-1 ring-indigo-500' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950'}">
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold flex-shrink-0 ${sel ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-slate-800'}">${labels[idx] || idx + 1}</span>
           <span>${esc(opt)}</span>
         </button>
       `;
     }).join('');
-
     document.getElementById('btnQuizPrev').disabled = state.quizIndex === 0;
     document.getElementById('btnQuizNext').textContent = state.quizIndex === total - 1 ? 'Submit Test' : 'Next Question';
   }
-
-  function selectQuizOption(idx) {
-    state.quizAnswers[state.quizIndex] = idx;
-    renderQuizQuestion();
-  }
-  function prevQuizQuestion() {
-    if (state.quizIndex > 0) { state.quizIndex--; renderQuizQuestion(); }
-  }
-  function nextQuizQuestion() {
-    if (state.quizIndex < state.quizItems.length - 1) {
-      state.quizIndex++;
-      renderQuizQuestion();
-    } else {
-      finishQuiz();
-    }
-  }
-  function exitQuiz() {
-    clearInterval(state.quizTimerId);
-    showMockSubjects();
-  }
+  function selectQuizOption(idx) { state.quizAnswers[state.quizIndex] = idx; renderQuizQuestion(); }
+  function prevQuizQuestion() { if (state.quizIndex > 0) { state.quizIndex--; renderQuizQuestion(); } }
+  function nextQuizQuestion() { if (state.quizIndex < state.quizItems.length - 1) { state.quizIndex++; renderQuizQuestion(); } else finishQuiz(); }
+  function exitQuiz() { clearInterval(state.quizTimerId); showMockSubjects(); }
   function showMockSubjects() {
     document.getElementById('mockQuizView').classList.add('hidden');
     document.getElementById('mockResultView').classList.add('hidden');
     document.getElementById('mockSubjectsView').classList.remove('hidden');
   }
-  function retakeCurrentSubject() {
-    if (state.quizSubject) startSubjectMockTest(state.quizSubject);
-  }
-
+  function retakeCurrentSubject() { if (state.quizSubject) startSubjectMockTest(state.quizSubject); }
   function resolveAnswerIndex(ans) {
     if (typeof ans === 'number') return ans;
     const s = String(ans || '').trim().toUpperCase();
@@ -2043,56 +2056,41 @@
     clearInterval(state.quizTimerId);
     const total = state.quizItems.length;
     let correct = 0;
-    state.quizItems.forEach((q, idx) => {
-      if (state.quizAnswers[idx] === resolveAnswerIndex(q.answer)) correct++;
-    });
-    const wrong = total - correct;
+    state.quizItems.forEach((q, idx) => { if (state.quizAnswers[idx] === resolveAnswerIndex(q.answer)) correct++; });
     const percent = Math.round((correct / total) * 100);
     const elapsedSec = Math.max(1, Math.floor((Date.now() - state.quizStartTime) / 1000));
     const now = Date.now();
+    const p = state.userProfile;
 
     document.getElementById('mockQuizView').classList.add('hidden');
     document.getElementById('mockResultView').classList.remove('hidden');
-
-    const p = state.userProfile || { fullName: 'Guest Student', username: 'guest', photoURL: '' };
     document.getElementById('resSubjectTitle').textContent = state.quizSubject + ' Mock Test';
     document.getElementById('resStudentName').textContent = p.fullName;
     document.getElementById('resStudentHandle').textContent = '@' + p.username;
-    document.getElementById('resStudentAvatar').src = p.photoURL || document.getElementById('hdrAvatar').src || '';
+    document.getElementById('resStudentEmail').textContent = p.email || '';
+    document.getElementById('resStudentAvatar').src = p.photoURL || makeAvatarSvg(p.fullName);
     document.getElementById('resDateStamp').textContent = fmtDateShort(now);
     document.getElementById('resPercent').textContent = percent + '%';
     document.getElementById('resMarks').textContent = `${correct} / ${total}`;
     document.getElementById('resCorrect').textContent = correct;
-    document.getElementById('resWrong').textContent = wrong;
+    document.getElementById('resWrong').textContent = total - correct;
     document.getElementById('resTime').textContent = fmtTime(elapsedSec);
 
     const ring = document.getElementById('resScoreRing');
-    const circ = 326.7;
-    ring.style.strokeDashoffset = circ;
-    setTimeout(() => { ring.style.strokeDashoffset = circ - (circ * percent) / 100; }, 80);
+    ring.style.strokeDashoffset = 326.7;
+    setTimeout(() => { ring.style.strokeDashoffset = 326.7 - (326.7 * percent) / 100; }, 80);
 
-    // Save result to Firebase for Admin + Student history
-    if (state.user && state.userProfile && db) {
-      try {
-        await db.ref('results').push({
-          uid: state.user.uid,
-          fullName: p.fullName,
-          username: p.username,
-          photoURL: p.photoURL || '',
-          subject: state.quizSubject,
-          score: correct,
-          total,
-          percent,
-          elapsedSec,
-          date: now
-        });
-        const newBest = Math.max(percent, (p.stats && p.stats.bestPercent) || 0);
-        const newCount = ((p.stats && p.stats.testsTaken) || 0) + 1;
-        await db.ref('users/' + state.user.uid + '/stats').set({ testsTaken: newCount, bestPercent: newBest });
-      } catch (e) { console.warn('Result save note:', e); }
-    }
+    try {
+      await rtdbPost('results', {
+        uid: p.uid, fullName: p.fullName, username: p.username, email: p.email || '',
+        photoURL: p.photoURL || '', subject: state.quizSubject, score: correct, total, percent, elapsedSec, date: now
+      });
+      const newBest = Math.max(percent, (p.stats && p.stats.bestPercent) || 0);
+      const newCount = ((p.stats && p.stats.testsTaken) || 0) + 1;
+      await rtdbPut(`users/${p.uid}/stats`, { testsTaken: newCount, bestPercent: newBest });
+      syncAllData(false);
+    } catch {}
 
-    // Render Answer Review
     document.getElementById('resReviewList').innerHTML = state.quizItems.map((q, idx) => {
       const rightIdx = resolveAnswerIndex(q.answer);
       const userIdx = state.quizAnswers[idx];
@@ -2106,13 +2104,13 @@
           <div class="text-sm font-bold">${esc(q.question)}</div>
           <div class="text-xs text-slate-600 dark:text-slate-400">Your answer: <span class="font-semibold">${userIdx != null ? esc(q.options[userIdx]) : 'Not answered'}</span></div>
           <div class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">Correct answer: ${esc(q.options[rightIdx])}</div>
-          ${q.explanation ? `<div class="text-xs text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800">${esc(q.explanation)}</div>` : ''}
+          ${q.explanation ? `<div class="text-xs text-slate-500 pt-1 border-t border-slate-100 dark:border-slate-800">${esc(q.explanation)}</div>` : ''}
         </div>
       `;
     }).join('');
   }
 
-  // ==================== PROTECTED DEVELOPER PHOTO VIEWER (NO WATERMARK) ====================
+  // ==================== PROTECTED DEVELOPER PHOTO VIEWER ====================
   function openProtectedDevPhoto() {
     const modal = document.getElementById('devPhotoModal');
     const canvas = document.getElementById('devPhotoCanvas');
@@ -2130,18 +2128,14 @@
     document.body.style.overflow = 'hidden';
     try { history.pushState({ tab: state.tab, devPhoto: true }, '', '#' + state.tab); } catch {}
   }
-
   function closeProtectedDevPhoto() {
     document.getElementById('devPhotoModal').classList.add('hidden');
     document.body.style.overflow = '';
   }
-
-  // Privacy shield on PrintScreen / tab switch while viewing developer photo
   document.addEventListener('keyup', (e) => {
     if (e.key === 'PrintScreen' && !document.getElementById('devPhotoModal').classList.contains('hidden')) {
-      const wrap = document.getElementById('devCanvasWrap');
-      wrap.style.filter = 'blur(26px)';
-      setTimeout(() => { wrap.style.filter = ''; }, 1800);
+      const w = document.getElementById('devCanvasWrap');
+      w.style.filter = 'blur(26px)'; setTimeout(() => { w.style.filter = ''; }, 1800);
     }
   });
   document.addEventListener('visibilitychange', () => {
@@ -2151,19 +2145,39 @@
   });
 
   // ==================== BOOTSTRAP ====================
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
     initTheme();
     state.bookmarks = lsGet('hslc_bookmarks', []);
     initYouTubeGestures();
-    startRealtimeSync();
-    initAuth();
-    const initialTab = (location.hash || '').replace('#', '') || 'home';
-    navigateTo(initialTab, true);
-    renderNotices();
-    renderHomeVideos();
-    renderVideos();
-    renderEbooks();
-    renderMockSubjects();
+
+    // Handle Google redirect result if coming back from mobile redirect
+    if (fbAuth) {
+      try {
+        const redir = await fbAuth.getRedirectResult();
+        if (redir && redir.user) {
+          await handleGoogleUserObject(redir.user);
+          return;
+        }
+      } catch {}
+    }
+
+    // Check saved session
+    const savedUid = lsGet('hslc_session_uid', null);
+    if (savedUid) {
+      try {
+        const prof = await rtdbGet('users/' + savedUid);
+        if (prof && prof.uid && prof.username) {
+          enterAppWithProfile(prof);
+          navigateTo((location.hash || '').replace('#', '') || 'home', true);
+          setInterval(() => syncAllData(false), 12000);
+          return;
+        }
+      } catch {}
+    }
+
+    // Otherwise stay on mandatory Auth Gate
+    document.getElementById('authGateScreen').classList.remove('hidden');
+    setInterval(() => { if (state.userProfile) syncAllData(false); }, 12000);
   });
 </script>
 </body>
