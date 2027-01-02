@@ -596,7 +596,7 @@ async function handleIdentityGateSubmit(e) {
       await rtdbPut('phoneRegistry/' + phone, { name: enteredName, phone, school: 'ASSEB Class 10', deviceId: HSLC.deviceId, status: 'active', streak: 1, xp: 10, createdAt: now, lastSeen: now });
       await rtdbPut('users/' + phone, { fullName: enteredName, phone: '+91 ' + phone, username: phone.slice(-4), school: 'ASSEB Class 10', status: 'active', joinedAt: now, lastSeen: now }).catch(() => {});
       HSLC.identity = { fullName: enteredName, phone, school: 'ASSEB Class 10' };
-      lsSet('hslc_student_identity', HSLC.identity);
+      lsSet('hslc_student_identity', HSLC.identity); try { if (!localStorage.getItem('hslc_reset_ack')) localStorage.setItem('hslc_reset_ack', String(Date.now())); } catch {}
       hideIdentityGate(); updateIdentityUI(); updateDailyStreak(0);
       showToast('Welcome, ' + enteredName + '!');
       if (typeof window.onIdentityReady === 'function') window.onIdentityReady();
@@ -606,15 +606,44 @@ async function handleIdentityGateSubmit(e) {
     errEl.classList.remove('hidden');
   } finally { btn.disabled = false; btn.textContent = 'Continue to Study Portal →'; }
 }
+function forceClearStudentStorage(reasonMsg) {
+  try {
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith('hslc_') && k !== 'hslc_theme') localStorage.removeItem(k);
+    });
+    localStorage.setItem('hslc_reset_ack', String(Date.now()));
+  } catch {}
+  HSLC.identity = null;
+  HSLC.localResults = [];
+  if (typeof showToast === 'function' && reasonMsg) showToast(reasonMsg);
+  showIdentityGate();
+}
 async function verifySavedIdentityInBackground() {
   if (!HSLC.identity || !HSLC.identity.phone || !HSLC.identity.fullName) { showIdentityGate(); return false; }
   updateIdentityUI();
   updateDailyStreak(0);
   try {
-    const rec = await rtdbGet('phoneRegistry/' + HSLC.identity.phone).catch(() => null);
-    if (rec && rec.status === 'banned') { document.getElementById('bannedOverlay').classList.remove('hidden'); updateBodyScrollLock(); return false; }
-    if (rec && rec.name && rec.name.trim() !== HSLC.identity.fullName) {
-      HSLC.identity.fullName = rec.name.trim(); lsSet('hslc_student_identity', HSLC.identity); updateIdentityUI();
+    const rec = await rtdbGet('phoneRegistry/' + HSLC.identity.phone);
+    // If admin deleted this student from Firebase, force clear & re-login!
+    if (rec === null) {
+      forceClearStudentStorage('Your account was removed by admin. Please log in again.');
+      return false;
+    }
+    const ack = Number(localStorage.getItem('hslc_reset_ack') || 0);
+    const globalReset = Number((HSLC.siteConfig && HSLC.siteConfig.globalResetAt) || 0);
+    if ((rec.forceResetAt && Number(rec.forceResetAt) > ack) || (globalReset && globalReset > ack)) {
+      forceClearStudentStorage('App storage was reset by admin. Please log in again.');
+      return false;
+    }
+    if (rec.status === 'banned') {
+      document.getElementById('bannedOverlay').classList.remove('hidden');
+      updateBodyScrollLock();
+      return false;
+    }
+    if (rec.name && rec.name.trim() !== HSLC.identity.fullName) {
+      HSLC.identity.fullName = rec.name.trim();
+      lsSet('hslc_student_identity', HSLC.identity);
+      updateIdentityUI();
     }
   } catch {}
   return true;

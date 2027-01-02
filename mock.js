@@ -1,6 +1,11 @@
 // ==================== STRICT MODERN MOCK TEST ENGINE (mock.js) ====================
 let allMcqs = [];
 let allRemoteResults = [];
+let allTestConfigs = {};
+let mockScheduleTicker = null;
+function subjSlug(s) { return String(s || 'general').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'general'; }
+function getTestCfg(subj) { return allTestConfigs[subjSlug(subj)] || {}; }
+function fmtCountdownShort(ms) { const tot = Math.max(0, Math.ceil(ms / 1000)); const d = Math.floor(tot / 86400); const h = Math.floor((tot % 86400) / 3600); const m = Math.floor((tot % 3600) / 60); const s = tot % 60; return (d > 0 ? d + 'd ' : '') + String(h).padStart(2,'0') + 'h ' + String(m).padStart(2,'0') + 'm ' + String(s).padStart(2,'0') + 's'; }
 let quizQuestions = [];
 let quizSubject = '';
 let quizIsMistakeMode = false;
@@ -30,12 +35,14 @@ function hasAttemptedSubject(subj) {
 
 async function loadMockTestsData(showMsg = false) {
   try {
-    const [mcqs, resObj] = await Promise.all([
+    const [mcqs, resObj, cfgObj] = await Promise.all([
       fetchAllMcqsUniversal(),
-      rtdbGet('results').catch(() => null)
+      rtdbGet('results').catch(() => null),
+      rtdbGet('testConfigs').catch(() => null)
     ]);
     allMcqs = mcqs;
     allRemoteResults = resObj && typeof resObj === 'object' ? Object.values(resObj).filter(Boolean) : [];
+    allTestConfigs = cfgObj && typeof cfgObj === 'object' ? cfgObj : {};
     renderMockSubjects();
     renderMistakeRevisionCard();
     renderLeaderboard();
@@ -71,25 +78,67 @@ function renderMockSubjects() {
   }
   const grouped = {};
   allMcqs.forEach(q => { const s = (q.subject || 'General').trim(); if (!grouped[s]) grouped[s] = []; grouped[s].push(q); });
+  const now = Date.now();
+  let hasUpcoming = false;
+
   wrap.innerHTML = Object.keys(grouped).sort().map((subj, i) => {
     const count = grouped[subj].length;
+    const cfg = getTestCfg(subj);
+    const durMin = Math.max(1, Number(cfg.durationMinutes) || count);
+    const isDisabled = cfg.enabled === false;
+    const startMs = cfg.startAt ? new Date(cfg.startAt).getTime() : 0;
+    const isScheduled = startMs > now;
+    if (isScheduled) hasUpcoming = true;
     const attempt = hasAttemptedSubject(subj);
+
+    let badgeHtml = `<span class="px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-[10px] font-extrabold">ONE ATTEMPT ONLY</span>`;
+    let actionHtml = `<button type="button" onclick="startMockQuiz('${escJs(subj)}')" class="w-full min-h-[44px] py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">Start Official Test →</button>`;
+
+    if (attempt) {
+      badgeHtml = `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">✓ COMPLETED</span>`;
+      actionHtml = `<div class="w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold text-center flex items-center justify-center">Score: ${attempt.score}/${attempt.total} (${attempt.percent}%) • Locked</div>`;
+    } else if (isDisabled) {
+      badgeHtml = `<span class="px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-extrabold">CLOSED BY ADMIN</span>`;
+      actionHtml = `<div class="w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 text-xs font-extrabold text-center flex items-center justify-center">🔒 Test Currently Locked</div>`;
+    } else if (isScheduled) {
+      badgeHtml = `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold">⏳ SCHEDULED</span>`;
+      const niceDate = new Date(startMs).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      actionHtml = `<div class="w-full min-h-[44px] py-2 px-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-200 text-[11px] font-extrabold text-center flex flex-col items-center justify-center"><span>Starts in <span class="font-mono" data-sched-ms="${startMs}">${fmtCountdownShort(startMs - now)}</span></span><span class="text-[9.5px] opacity-80 font-semibold">${esc(niceDate)}</span></div>`;
+    }
+
     return `
-      <div class="card-interactive p-5 rounded-2xl bg-white dark:bg-slate-900 border ${attempt ? 'border-emerald-300 dark:border-emerald-500/40' : 'border-slate-200 dark:border-slate-800'} shadow-sm flex flex-col justify-between gap-4 anim-card" style="animation-delay:${i * 25}ms">
+      <div class="card-interactive p-5 rounded-2xl bg-white dark:bg-slate-900 border ${attempt ? 'border-emerald-300 dark:border-emerald-500/40' : isScheduled ? 'border-amber-300 dark:border-amber-500/40' : 'border-slate-200 dark:border-slate-800'} shadow-sm flex flex-col justify-between gap-4 anim-card" style="animation-delay:${i * 25}ms">
         <div class="space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-0.5 rounded-full ${attempt ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400'} text-[10px] font-extrabold">${attempt ? '✓ COMPLETED' : 'ONE ATTEMPT ONLY'}</span>
+            ${badgeHtml}
             <span class="text-xs font-extrabold text-slate-500">${count} MCQ${count === 1 ? '' : 's'}</span>
           </div>
           <h3 class="font-extrabold font-display text-base">${esc(subj)}</h3>
-          <p class="text-xs text-slate-500">⏱ ${count} min timer • Mandatory single choice</p>
+          <p class="text-xs text-slate-500">⏱ ${durMin} min timer • Mandatory single choice</p>
         </div>
-        ${attempt
-          ? `<div class="w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold text-center flex items-center justify-center">Score: ${attempt.score}/${attempt.total} (${attempt.percent}%) • Locked</div>`
-          : `<button type="button" onclick="startMockQuiz('${escJs(subj)}')" class="w-full min-h-[44px] py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">Start Official Test →</button>`}
+        ${actionHtml}
       </div>
     `;
   }).join('');
+
+  clearInterval(mockScheduleTicker);
+  if (hasUpcoming) {
+    mockScheduleTicker = setInterval(() => {
+      const els = document.querySelectorAll('[data-sched-ms]');
+      let unlockedAny = false;
+      els.forEach(el => {
+        const target = Number(el.getAttribute('data-sched-ms') || 0);
+        const rem = target - Date.now();
+        if (rem <= 0) unlockedAny = true;
+        else el.textContent = fmtCountdownShort(rem);
+      });
+      if (unlockedAny) {
+        clearInterval(mockScheduleTicker);
+        showToast('Scheduled test is now LIVE!');
+        renderMockSubjects();
+      }
+    }, 1000);
+  }
 }
 
 function startMockQuiz(subj) {
@@ -98,18 +147,25 @@ function startMockQuiz(subj) {
     showToast('You have already attempted this test once.');
     return;
   }
+  const cfg = getTestCfg(subj);
+  if (cfg.enabled === false) { showToast('This test is currently closed by admin.'); return; }
+  if (cfg.startAt && new Date(cfg.startAt).getTime() > Date.now()) {
+    showToast('This test has not started yet.');
+    return;
+  }
   const qs = allMcqs.filter(q => (q.subject || 'General').trim() === subj);
   if (!qs.length) return;
-  beginQuizSession(subj, qs, false);
+  const customDurSec = Number(cfg.durationMinutes) > 0 ? Math.round(Number(cfg.durationMinutes) * 60) : 0;
+  beginQuizSession(subj, qs, false, customDurSec);
 }
 
-function beginQuizSession(label, qs, isMistakeMode) {
+function beginQuizSession(label, qs, isMistakeMode, customDurSec = 0) {
   quizSubject = label;
   quizQuestions = qs;
   quizIsMistakeMode = isMistakeMode;
   quizIndex = 0;
   quizAnswers = {};
-  quizTotalSec = Math.max(60, qs.length * 60); // 1 min per question countdown
+  quizTotalSec = customDurSec > 0 ? customDurSec : Math.max(60, qs.length * 60);
   quizRemainingSec = quizTotalSec;
 
   document.getElementById('mockLobbyView').classList.add('hidden');

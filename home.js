@@ -24,7 +24,7 @@ window.onSiteConfigApplied = function (c) {
 };
 
 // #7 Live Board Exam Countdown Timer
-function tickExamCountdown() {
+function _unused_cd() {
   const targetStr = window._hslcExamDate || '2027-02-10T09:00:00+05:30';
   const target = new Date(targetStr).getTime();
   const diff = Math.max(0, target - Date.now());
@@ -40,7 +40,7 @@ function tickExamCountdown() {
 }
 
 // #7 Chapter Completion Study Planner
-function renderStudyPlanner() {
+function _unused_sp() {
   const wrap = document.getElementById('studyPlannerList');
   const pctEl = document.getElementById('plannerPctBadge');
   if (!wrap) return;
@@ -69,7 +69,7 @@ function togglePlannerItem(id) {
   doneMap[id] = !doneMap[id];
   lsSet('hslc_study_planner', doneMap);
   if (doneMap[id]) updateDailyStreak(5);
-  renderStudyPlanner();
+  
 }
 
 async function loadHomeData(showMsg = false) {
@@ -159,9 +159,9 @@ window.onIdentityReady = () => { updateIdentityUI(); };
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('homeStreakCount').textContent = (HSLC.streak && HSLC.streak.count) || 1;
   document.getElementById('homeXpCount').textContent = (HSLC.streak && HSLC.streak.xp) || 10;
-  tickExamCountdown();
-  setInterval(tickExamCountdown, 60000);
-  renderStudyPlanner();
+  
+  
+  
   loadHomeData(false);
   setInterval(() => loadHomeData(false), 25000);
 });
