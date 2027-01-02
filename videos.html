@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#4f46e5" />
   <title>Video Lectures — HSLC Learning Hub</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/jpeg" href="assets/group-dp.jpg" />
+  <link rel="icon" type="image/jpeg" href="group-dp.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>tailwind.config = { darkMode: 'class' };</script>
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body data-page="videos" class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased pb-24 md:pb-12">
   <div id="sharedHeaderMount"></div>
@@ -69,6 +69,12 @@
               </div>
             </div>
 
+            
+            <!-- Center Play Button Overlay (shown when paused / autoplay blocked) -->
+            <button id="ytCenterPlayBtn" type="button" onclick="toggleVideoPlay()" aria-label="Play video" class="hidden absolute inset-0 z-15 m-auto w-16 h-16 rounded-full bg-indigo-600/95 hover:bg-indigo-500 text-white flex items-center justify-center shadow-2xl ring-4 ring-white/25 transition">
+              <svg class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+
             <!-- Double-Tap 10s Seek Layer (Native MP4) -->
             <div id="ytDoubleTapLayer" class="absolute inset-0 z-10 flex items-center justify-between px-8 pointer-events-auto">
               <div id="ytSeekLeftBadge" class="hidden px-3.5 py-2 rounded-full bg-black/75 text-white text-xs font-extrabold">« 10s</div>
@@ -112,7 +118,7 @@
             <h2 id="ytTitle" class="text-lg sm:text-xl font-extrabold font-display leading-snug">Video Title</h2>
             <div class="flex flex-wrap items-center justify-between gap-3 py-2 border-y border-slate-200 dark:border-slate-800">
               <div class="flex items-center gap-2.5">
-                <img src="assets/group-dp.jpg" alt="" class="w-9 h-9 rounded-full object-cover" />
+                <img src="group-dp.jpg" alt="" class="w-9 h-9 rounded-full object-cover" />
                 <div>
                   <div id="ytEducatorName" class="text-xs font-extrabold">Sabiha Farhin Laskar</div>
                   <div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">B.A, B.Ed • 5+ yrs experience</div>
@@ -166,7 +172,7 @@
 
   <div id="sharedMobNavMount"></div>
 
-  <script src="js/common.js"></script>
-  <script src="js/videos.js"></script>
+  <script src="common.js"></script>
+  <script src="videos.js"></script>
 </body>
 </html>

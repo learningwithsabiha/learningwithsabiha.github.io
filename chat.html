@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#075e54" />
   <title>HSLC 2027 Group Chat — WhatsApp Style</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/jpeg" href="assets/group-dp.jpg" />
+  <link rel="icon" type="image/jpeg" href="group-dp.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>tailwind.config = { darkMode: 'class' };</script>
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body data-page="chat" class="wa-page bg-[#efeae2] dark:bg-[#0b141a] text-slate-900 dark:text-slate-100 antialiased">
   <div class="wa-shell">
@@ -23,7 +23,7 @@
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </a>
         <button type="button" onclick="openGroupInfoModal()" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
-          <img src="assets/group-dp.jpg" alt="HSLC 2027 Group DP" class="w-10 h-10 rounded-full object-cover ring-2 ring-white/25 flex-shrink-0" />
+          <img src="group-dp.jpg" alt="HSLC 2027 Group DP" class="w-10 h-10 rounded-full object-cover ring-2 ring-white/25 flex-shrink-0" />
           <div class="min-w-0 flex-1">
             <div class="font-bold text-sm sm:text-base leading-tight truncate">HSLC 2027 Daily MCQ Mock Test Group</div>
             <div id="waGroupSubtitle" class="text-[11px] text-white/80 truncate">Sabiha Farhin Laskar, You • Class 10 Study Group</div>
@@ -77,7 +77,7 @@
         <button type="button" onclick="closeGroupInfoModal()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-xs font-bold">✕</button>
       </div>
       <div class="p-6 space-y-5 text-center">
-        <img src="assets/group-dp.jpg" alt="Group DP" class="w-28 h-28 mx-auto rounded-full object-cover ring-4 ring-[#00a884]/35 shadow-lg" />
+        <img src="group-dp.jpg" alt="Group DP" class="w-28 h-28 mx-auto rounded-full object-cover ring-4 ring-[#00a884]/35 shadow-lg" />
         <div>
           <h4 class="font-extrabold font-display text-lg">HSLC 2027 Daily MCQ Mock Test Group</h4>
           <p id="giMemberCount" class="text-xs text-slate-500 mt-1">Class 10 Students &amp; Educator</p>
@@ -98,7 +98,7 @@
     </div>
   </div>
 
-  <script src="js/common.js"></script>
-  <script src="js/chat.js"></script>
+  <script src="common.js"></script>
+  <script src="chat.js"></script>
 </body>
 </html>
