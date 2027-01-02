@@ -17,7 +17,7 @@
 <body data-page="contact" class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased pb-24 md:pb-12">
   <div id="sharedHeaderMount"></div>
 
-  <main class="max-w-4xl mx-auto px-3 sm:px-4 pt-5 sm:pt-7 space-y-6">
+  <main class="max-w-4xl mx-auto px-3 sm:px-4 pt-5 sm:pt-7 space-y-6 anim-page">
     <!-- Student Profile Summary -->
     <section class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3.5 min-w-0">
@@ -32,8 +32,8 @@
     </section>
 
     <!-- Founder & Lead Educator Card -->
-    <section class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
-      <div class="flex items-center gap-4">
+    <section class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+      <div class="flex items-center gap-4 min-w-0">
         <img src="group-dp.jpg" alt="Sabiha Farhin Laskar" class="w-16 h-16 rounded-2xl object-cover ring-2 ring-indigo-500/30 flex-shrink-0" />
         <div class="min-w-0">
           <div class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Founder &amp; Lead Educator</div>
@@ -46,36 +46,33 @@
       </div>
 
       <div class="grid sm:grid-cols-2 gap-3 text-xs font-bold">
-        <a id="linkEduPhone" href="tel:+916000622706" class="min-h-[46px] px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 hover:border-indigo-400 border border-slate-200 dark:border-slate-700 flex items-center gap-2.5 transition">
-          <span>📞</span><span id="txtEduPhone">Call: +91 60006 22706</span>
+        <a id="linkEduPhone" href="tel:+916000622706" class="min-h-[46px] px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 hover:border-indigo-400 border border-slate-200 dark:border-slate-700 flex items-center gap-2.5 transition min-w-0">
+          <span class="flex-shrink-0">📞</span><span id="txtEduPhone" class="truncate">Call: +91 60006 22706</span>
         </a>
-        <a id="linkEduWa" href="https://wa.me/916000622706" target="_blank" rel="noopener noreferrer" class="min-h-[46px] px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 flex items-center gap-2.5 transition">
-          <span>💬</span><span id="txtEduWa">WhatsApp: +916000622706</span>
+        <a id="linkEduWa" href="https://wa.me/916000622706" target="_blank" rel="noopener noreferrer" class="min-h-[46px] px-4 py-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 flex items-center gap-2.5 transition min-w-0">
+          <span class="flex-shrink-0">💬</span><span id="txtEduWa" class="truncate">WhatsApp: +916000622706</span>
         </a>
-        <a id="linkEduIg" href="https://instagram.com/sabihafarhin" target="_blank" rel="noopener noreferrer" class="min-h-[46px] px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 hover:border-pink-400 border border-slate-200 dark:border-slate-700 flex items-center gap-2.5 transition">
-          <span>📸</span><span id="txtEduIg">Instagram: @sabihafarhin</span>
+        <a id="linkEduIg" href="https://instagram.com/sabihafarhin" target="_blank" rel="noopener noreferrer" class="min-h-[46px] px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 hover:border-pink-400 border border-slate-200 dark:border-slate-700 flex items-center gap-2.5 transition min-w-0">
+          <span class="flex-shrink-0">📸</span><span id="txtEduIg" class="truncate">Instagram: @sabihafarhin</span>
         </a>
-        <a id="linkEduEmail" href="mailto:mim.laskar.140@gmail.com" class="min-h-[46px] px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 hover:border-indigo-400 border border-slate-200 dark:border-slate-700 flex items-center gap-2.5 transition">
-          <span>✉️</span><span id="txtEduEmail" class="truncate">Email: mim.laskar.140@gmail.com</span>
+        <a id="linkEduEmail" href="mailto:mim.laskar.140@gmail.com" class="min-h-[46px] px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 hover:border-indigo-400 border border-slate-200 dark:border-slate-700 flex items-center gap-2.5 transition min-w-0">
+          <span class="flex-shrink-0">✉️</span><span id="txtEduEmail" class="truncate">Email: mim.laskar.140@gmail.com</span>
         </a>
       </div>
     </section>
 
-    <!-- Developer & Admin Access Card -->
-    <section class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <button type="button" onclick="openProtectedDevPhoto()" class="relative w-14 h-14 rounded-2xl overflow-hidden bg-indigo-600 text-white font-extrabold flex items-center justify-center flex-shrink-0 ring-2 ring-indigo-500/30">
-            <img id="devThumbImg" src="profile.jpg" alt="Saidul Laskar" onerror="this.classList.add('hidden')" class="w-full h-full object-cover" />
-            <span>SL</span>
-          </button>
-          <div>
-            <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Platform Developer</div>
-            <div class="font-extrabold font-display text-base">Saidul Laskar</div>
-            <a href="mailto:Kl733993@gmail.com" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline">Kl733993@gmail.com</a>
-          </div>
+    <!-- Developer Credit Card (Client-only — No Admin Studio Link!) -->
+    <section class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <button type="button" onclick="openProtectedDevPhoto()" class="relative w-14 h-14 rounded-2xl overflow-hidden bg-indigo-600 text-white font-extrabold flex items-center justify-center flex-shrink-0 ring-2 ring-indigo-500/30">
+          <img id="devThumbImg" src="profile.jpg" alt="Saidul Laskar" onerror="this.classList.add('hidden')" class="w-full h-full object-cover" />
+          <span>SL</span>
+        </button>
+        <div class="min-w-0">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Platform Developer</div>
+          <div class="font-extrabold font-display text-base truncate">Saidul Laskar</div>
+          <a href="mailto:Kl733993@gmail.com" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline truncate block">Kl733993@gmail.com</a>
         </div>
-        <a href="admin.html" class="min-h-[44px] px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-slate-800 hover:bg-indigo-600 text-white text-xs font-bold flex items-center gap-2 transition">🔐 Admin Studio</a>
       </div>
     </section>
 

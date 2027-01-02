@@ -56,10 +56,12 @@ function openProtectedDevPhoto() {
   };
   img.src = srcImg.getAttribute('src') || 'profile.jpg';
   modal.classList.remove('hidden');
+  pushOverlayHistory('devPhoto', () => closeProtectedDevPhoto(true));
   updateBodyScrollLock();
 }
-function closeProtectedDevPhoto() {
+function closeProtectedDevPhoto(fromPop = false) {
   document.getElementById('devPhotoModal').classList.add('hidden');
+  if (!fromPop) removeOverlayHistory('devPhoto');
   updateBodyScrollLock();
 }
 

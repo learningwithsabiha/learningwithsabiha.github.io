@@ -71,7 +71,7 @@ function renderEbooksGrid() {
   if (countEl) countEl.textContent = `${list.length} eBook${list.length === 1 ? '' : 's'}`;
 
   if (!list.length) {
-    grid.innerHTML = `<div class="sm:col-span-2 lg:col-span-3 p-8 rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">No eBooks published yet. Interactive JSON notes &amp; study guides will appear here.</div>`;
+    grid.innerHTML = `<div class="sm:col-span-2 lg:col-span-3 p-8 rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-500">No eBooks published yet. Study notes &amp; eBooks will appear here.</div>`;
     return;
   }
 
@@ -111,12 +111,14 @@ function openEbookReader(id) {
   document.getElementById('readerSearchInput').value = '';
   renderReaderBody();
   document.getElementById('ebookReaderModal').classList.remove('hidden');
+  pushOverlayHistory('ebookReader', () => closeEbookReader(true));
   updateBodyScrollLock();
 }
 
-function closeEbookReader() {
+function closeEbookReader(fromPop = false) {
   document.getElementById('ebookReaderModal').classList.add('hidden');
   activeEbook = null;
+  if (!fromPop) removeOverlayHistory('ebookReader');
   updateBodyScrollLock();
 }
 

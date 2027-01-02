@@ -217,9 +217,11 @@ async function deleteMyWaMsg(id) {
 
 function openGroupInfoModal() {
   document.getElementById('groupInfoModal').classList.remove('hidden');
+  pushOverlayHistory('groupInfo', () => closeGroupInfoModal(true));
 }
-function closeGroupInfoModal() {
+function closeGroupInfoModal(fromPop = false) {
   document.getElementById('groupInfoModal').classList.add('hidden');
+  if (!fromPop) removeOverlayHistory('groupInfo');
 }
 
 document.addEventListener('keydown', (e) => {

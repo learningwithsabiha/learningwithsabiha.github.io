@@ -1,5 +1,5 @@
-/* HSLC Learning Hub — Shared External Stylesheet (Android Touch + PC Usable) */
-* {
+/* HSLC Learning Hub — Student Client Stylesheet (Zero Horizontal Overflow + Android Native Feel) */
+*, *::before, *::after {
   -webkit-tap-highlight-color: transparent;
   box-sizing: border-box;
 }
@@ -7,6 +7,9 @@
 html {
   height: auto;
   min-height: 100%;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   overflow-y: auto;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
@@ -14,10 +17,15 @@ html {
 
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  width: 100%;
+  max-width: 100%;
   min-height: 100%;
+  margin: 0;
   overflow-x: clip;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 body.wa-page {
@@ -27,6 +35,14 @@ body.wa-page {
 }
 @supports (height: 100dvh) {
   body.wa-page { height: 100dvh; }
+}
+
+main, section, header, nav, article, form {
+  max-width: 100%;
+}
+
+img, video, iframe, canvas, svg {
+  max-width: 100%;
 }
 
 h1, h2, h3, .font-display {
@@ -43,7 +59,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 
 button:active, a:active, .touch-press:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .scroll-panel {
@@ -55,15 +71,19 @@ button:active, a:active, .touch-press:active {
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 @media (pointer: fine) {
-  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 999px; }
   ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
 }
 
-/* Animations */
+/* ==================== SMOOTH STUDY APP ANIMATIONS ==================== */
 @keyframes fadeSlideUp {
-  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
   to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes pulseDot {
@@ -71,8 +91,60 @@ button:active, a:active, .touch-press:active {
   50%      { transform: scale(1.45); opacity: 0.45; }
 }
 @keyframes modalIn {
-  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.97); }
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.96); }
   to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes floatGlow {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.35; }
+  50%      { transform: translate3d(0, -10px, 0) scale(1.06); opacity: 0.5; }
+}
+
+/* Moving Notice Marquee Ticker Bar */
+@keyframes noticeMarquee {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+.notice-ticker-bar {
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(90deg, #4338ca, #4f46e5, #059669);
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+.notice-ticker-label {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(15, 23, 42, 0.35);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  z-index: 2;
+}
+.notice-ticker-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 6px 0;
+}
+.notice-ticker-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5rem;
+  white-space: nowrap;
+  will-change: transform;
+  animation: noticeMarquee 26s linear infinite;
+}
+.notice-ticker-viewport:hover .notice-ticker-track,
+.notice-ticker-viewport:active .notice-ticker-track {
+  animation-play-state: paused;
 }
 
 /* YouTube-Style Circular Moving Arc Loading Spinner */
@@ -98,9 +170,18 @@ button:active, a:active, .touch-press:active {
   animation: ytSpinnerDash 1.4s ease-in-out infinite;
 }
 
-.anim-card { animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.anim-modal { animation: modalIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-page { animation: pageFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-card { animation: fadeSlideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-modal { animation: modalIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .anim-pulse-dot { animation: pulseDot 1.6s ease-in-out infinite; }
+.anim-float-glow { animation: floatGlow 6s ease-in-out infinite; }
+
+.card-interactive {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.card-interactive:hover {
+  transform: translateY(-2px);
+}
 
 /* White-circle First-Letter Student Avatar */
 .student-avatar-circle {
@@ -125,7 +206,14 @@ button:active, a:active, .touch-press:active {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
-/* YouTube Watch Shell — Expanded vs Minimized */
+/* YouTube Watch Shell — Expanded, Drag-to-Minimize & Mini-Player */
+#ytWatchShell {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  will-change: transform;
+}
+#ytWatchShell.yt-dragging {
+  transition: none !important;
+}
 #ytWatchShell.yt-expanded {
   inset: 0;
   display: flex;
@@ -145,15 +233,24 @@ button:active, a:active, .touch-press:active {
   pointer-events: auto;
 }
 
+.yt-drag-handle {
+  width: 44px;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.38);
+}
+
 /* ==================== DITTO WHATSAPP GROUP CHAT UI ==================== */
 .wa-shell {
   display: flex;
   flex-direction: column;
   height: 100dvh;
+  width: 100%;
   max-width: 960px;
   margin: 0 auto;
   background-color: #efeae2;
   position: relative;
+  overflow: hidden;
   box-shadow: 0 0 40px rgba(0, 0, 0, 0.14);
 }
 .dark .wa-shell { background-color: #0b141a; }
@@ -172,6 +269,7 @@ button:active, a:active, .touch-press:active {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   background-color: #efeae2;
@@ -197,10 +295,7 @@ button:active, a:active, .touch-press:active {
   color: #54656f;
   box-shadow: 0 1px 1px rgba(11, 20, 26, 0.1);
 }
-.dark .wa-date-pill {
-  background: #182229;
-  color: #8696a0;
-}
+.dark .wa-date-pill { background: #182229; color: #8696a0; }
 
 .wa-bubble {
   position: relative;
@@ -220,10 +315,7 @@ button:active, a:active, .touch-press:active {
   color: #111b21;
   border-top-left-radius: 2px;
 }
-.dark .wa-bubble-in {
-  background-color: #202c33;
-  color: #e9edef;
-}
+.dark .wa-bubble-in { background-color: #202c33; color: #e9edef; }
 .wa-bubble-in::before {
   content: "";
   position: absolute;
@@ -241,10 +333,7 @@ button:active, a:active, .touch-press:active {
   color: #111b21;
   border-top-right-radius: 2px;
 }
-.dark .wa-bubble-out {
-  background-color: #005c4b;
-  color: #e9edef;
-}
+.dark .wa-bubble-out { background-color: #005c4b; color: #e9edef; }
 .wa-bubble-out::before {
   content: "";
   position: absolute;
@@ -285,8 +374,8 @@ button:active, a:active, .touch-press:active {
 }
 
 .wa-send-btn {
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   border-radius: 9999px;
   background-color: #00a884;
   color: #ffffff;
@@ -301,5 +390,5 @@ button:active, a:active, .touch-press:active {
 .wa-send-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
 @media print {
-  #devPhotoModal, header, nav, .no-print { display: none !important; }
+  #devPhotoModal, header, nav, .notice-ticker-bar, .no-print { display: none !important; }
 }

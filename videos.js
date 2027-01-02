@@ -197,6 +197,7 @@ function openVideoPlayer(id) {
   const shell = document.getElementById('ytWatchShell');
   shell.classList.remove('hidden', 'yt-minimized');
   shell.classList.add('yt-expanded');
+  pushOverlayHistory('ytWatch', () => minimizeYtPlayer(true));
   updateBodyScrollLock();
 
   document.getElementById('ytTitle').textContent = v.title || 'Video Lecture';
@@ -277,19 +278,23 @@ function retryCurrentVideo() {
   loadCurrentVideoMedia();
 }
 
-function minimizeYtPlayer() {
+function minimizeYtPlayer(fromPop = false) {
   const shell = document.getElementById('ytWatchShell');
   isYtMinimized = true;
-  shell.classList.remove('yt-expanded');
+  shell.style.transform = '';
+  shell.classList.remove('yt-expanded', 'yt-dragging');
   shell.classList.add('yt-minimized');
+  if (!fromPop) removeOverlayHistory('ytWatch');
   updateBodyScrollLock();
 }
 
 function expandYtPlayer() {
   const shell = document.getElementById('ytWatchShell');
   isYtMinimized = false;
-  shell.classList.remove('yt-minimized');
+  shell.style.transform = '';
+  shell.classList.remove('yt-minimized', 'yt-dragging');
   shell.classList.add('yt-expanded');
+  pushOverlayHistory('ytWatch', () => minimizeYtPlayer(true));
   updateBodyScrollLock();
 }
 
@@ -302,8 +307,10 @@ function closeYtPlayer() {
   hideVideoError();
 
   const shell = document.getElementById('ytWatchShell');
+  shell.style.transform = '';
   shell.classList.add('hidden');
-  shell.classList.remove('yt-expanded', 'yt-minimized');
+  shell.classList.remove('yt-expanded', 'yt-minimized', 'yt-dragging');
+  removeOverlayHistory('ytWatch');
   currentVideoId = null;
   currentVideoObj = null;
   isYtMinimized = false;
@@ -605,7 +612,63 @@ document.addEventListener('keydown', (e) => {
 
 window.onManualRefresh = () => { syncSiteConfig(false); loadVideosData(true); };
 
+
+// ==================== YOUTUBE-STYLE SWIPE DOWN TO MINIMIZE ====================
+function bindSwipeDownToMinimize() {
+  const shell = document.getElementById('ytWatchShell');
+  const dragBar = document.getElementById('ytDragBar');
+  const tapLayer = document.getElementById('ytDoubleTapLayer');
+  if (!shell) return;
+
+  let startY = 0;
+  let currentY = 0;
+  let dragging = false;
+
+  const onStart = (e) => {
+    if (isYtMinimized || !e.touches || e.touches.length !== 1) return;
+    startY = e.touches[0].clientY;
+    currentY = startY;
+    dragging = false;
+  };
+  const onMove = (e) => {
+    if (isYtMinimized || !e.touches || e.touches.length !== 1) return;
+    const dy = e.touches[0].clientY - startY;
+    if (dy > 14) {
+      dragging = true;
+      currentY = e.touches[0].clientY;
+      shell.classList.add('yt-dragging');
+      const clamped = Math.min(dy, 360);
+      shell.style.transform = `translate3d(0, ${clamped}px, 0)`;
+      if (e.cancelable) e.preventDefault();
+    }
+  };
+  const onEnd = () => {
+    if (!dragging) return;
+    const dy = currentY - startY;
+    shell.classList.remove('yt-dragging');
+    if (dy > 95) {
+      hapticTap(10);
+      minimizeYtPlayer(false);
+    } else {
+      shell.style.transform = '';
+    }
+    dragging = false;
+  };
+
+  if (dragBar) {
+    dragBar.addEventListener('touchstart', onStart, { passive: true });
+    dragBar.addEventListener('touchmove', onMove, { passive: false });
+    dragBar.addEventListener('touchend', onEnd, { passive: true });
+  }
+  if (tapLayer) {
+    tapLayer.addEventListener('touchstart', onStart, { passive: true });
+    tapLayer.addEventListener('touchmove', onMove, { passive: false });
+    tapLayer.addEventListener('touchend', onEnd, { passive: true });
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   bindNativeVideoEvents();
+  bindSwipeDownToMinimize();
   loadVideosData(false);
 });

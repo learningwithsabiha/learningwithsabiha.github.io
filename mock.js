@@ -73,6 +73,7 @@ function startMockQuiz(subj) {
   document.getElementById('mockLobbyView').classList.add('hidden');
   document.getElementById('mockResultView').classList.add('hidden');
   document.getElementById('mockQuizView').classList.remove('hidden');
+  pushOverlayHistory('mockQuiz', () => exitQuizToLobby(true));
   document.getElementById('quizSubjectTitle').textContent = subj;
 
   clearInterval(quizTimerInterval);
@@ -130,8 +131,9 @@ function nextQuizQuestion() {
   if (quizIndex < quizQuestions.length - 1) { quizIndex++; renderQuizQuestion(); }
 }
 
-function exitQuizToLobby() {
+function exitQuizToLobby(fromPop = false) {
   clearInterval(quizTimerInterval);
+  if (!fromPop) removeOverlayHistory('mockQuiz');
   document.getElementById('mockQuizView').classList.add('hidden');
   document.getElementById('mockResultView').classList.add('hidden');
   document.getElementById('mockLobbyView').classList.remove('hidden');

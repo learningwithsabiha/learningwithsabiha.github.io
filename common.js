@@ -1,4 +1,4 @@
-// ==================== HSLC LEARNING HUB — SHARED CORE (common.js) ====================
+// ==================== HSLC LEARNING HUB — STUDENT CLIENT CORE (common.js) ====================
 const DB_URL = 'https://saidul-89666-default-rtdb.firebaseio.com';
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
@@ -42,6 +42,31 @@ async function rtdbDelete(path) {
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return res.json();
 }
+
+// ==================== ANDROID BACK BUTTON (HISTORY STACK MANAGER) ====================
+const _backHandlers = [];
+
+function pushOverlayHistory(key, onBack) {
+  if (_backHandlers.some(h => h.key === key)) return;
+  _backHandlers.push({ key, onBack });
+  try {
+    history.pushState({ hslcOverlay: key }, '');
+  } catch {}
+}
+
+function removeOverlayHistory(key) {
+  const idx = _backHandlers.findIndex(h => h.key === key);
+  if (idx >= 0) _backHandlers.splice(idx, 1);
+}
+
+window.addEventListener('popstate', () => {
+  if (_backHandlers.length > 0) {
+    const top = _backHandlers.pop();
+    if (top && typeof top.onBack === 'function') {
+      top.onBack();
+    }
+  }
+});
 
 // ==================== UNIVERSAL FIREBASE DATA NORMALIZERS ====================
 function extractYouTubeIdGlobal(url) {
@@ -123,13 +148,8 @@ function normalizeMcqTree(rawObj) {
   if (!rawObj || typeof rawObj !== 'object') return out;
   Object.entries(rawObj).forEach(([key, val]) => {
     if (!val || typeof val !== 'object') return;
-    // Case 1: direct question object
     const direct = normalizeSingleMcq(key, val, val.subject || 'General');
-    if (direct) {
-      out.push(direct);
-      return;
-    }
-    // Case 2: nested by subject or set (e.g. mockTests["Social Science"][id] or mockTests[id].questions)
+    if (direct) { out.push(direct); return; }
     const nested = Array.isArray(val.questions) ? val.questions : val;
     const subjLabel = val.subject || val.title || key;
     if (Array.isArray(nested)) {
@@ -158,10 +178,7 @@ async function fetchAllMcqsUniversal() {
   const merged = [];
   [...list1, ...list2].forEach(item => {
     const sig = item.subject.toLowerCase() + '|' + item.question.toLowerCase();
-    if (!seen.has(sig)) {
-      seen.add(sig);
-      merged.push(item);
-    }
+    if (!seen.has(sig)) { seen.add(sig); merged.push(item); }
   });
   return merged;
 }
@@ -273,6 +290,33 @@ function updateBodyScrollLock() {
   document.body.style.overflow = (anyModalOpen || ytExpanded) ? 'hidden' : '';
 }
 
+// ==================== MOVING NOTICE MARQUEE BAR ====================
+async function syncTopNoticeTicker() {
+  const bar = document.getElementById('topNoticeTickerBar');
+  const track = document.getElementById('topNoticeTickerTrack');
+  if (!bar || !track) return;
+  try {
+    const obj = await rtdbGet('notices').catch(() => null);
+    const notices = obj && typeof obj === 'object'
+      ? Object.values(obj).filter(n => n && n.active !== false)
+          .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0))
+      : [];
+    if (!notices.length) {
+      bar.classList.add('hidden');
+      return;
+    }
+    const itemsHtml = notices.slice(0, 6).map(n => {
+      const tag = n.pinned ? '📌 ' : '• ';
+      return `<a href="index.html#homeNoticesSection" class="text-[11.5px] font-semibold text-white/95 hover:underline">${tag}${esc(n.title)}${n.scheduleText ? ' (' + esc(n.scheduleText) + ')' : ''}</a>`;
+    }).join('');
+    // Duplicate content seamlessly for continuous infinite marquee scroll
+    track.innerHTML = `<span class="inline-flex items-center gap-6 pr-6">${itemsHtml}</span><span class="inline-flex items-center gap-6 pr-6" aria-hidden="true">${itemsHtml}</span>`;
+    bar.classList.remove('hidden');
+  } catch {
+    bar.classList.add('hidden');
+  }
+}
+
 // ==================== SHARED SHELL INJECTION ====================
 function injectSharedShell() {
   const page = HSLC.currentPage;
@@ -290,7 +334,7 @@ function injectSharedShell() {
         <div class="max-w-md space-y-4 anim-modal">
           <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-3xl">🚫</div>
           <h2 class="text-2xl font-extrabold font-display">Access Restricted</h2>
-          <p class="text-sm text-slate-300 leading-relaxed">Your number has been restricted by the Admin. Please contact Sabiha Farhin Laskar if this is a mistake.</p>
+          <p class="text-sm text-slate-300 leading-relaxed">Your number has been restricted. Please contact Sabiha Farhin Laskar if this is a mistake.</p>
         </div>
       </div>
       <div id="toastEl" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[120] px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl text-center max-w-[90vw]"></div>
@@ -318,7 +362,7 @@ function injectSharedShell() {
               <label for="gatePhoneInput" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Mobile / WhatsApp Number <span class="text-rose-500">*</span></label>
               <div class="flex items-center rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus-within:ring-2 focus-within:ring-indigo-500 overflow-hidden">
                 <span class="px-3.5 py-3 text-sm font-bold text-slate-500 border-r border-slate-200 dark:border-slate-800 select-none">+91</span>
-                <input id="gatePhoneInput" type="tel" inputmode="numeric" required minlength="10" maxlength="14" autocomplete="tel" placeholder="10-digit mobile number" class="flex-1 px-3.5 py-3 bg-transparent text-base sm:text-sm font-mono font-semibold focus:outline-none" />
+                <input id="gatePhoneInput" type="tel" inputmode="numeric" required minlength="10" maxlength="14" autocomplete="tel" placeholder="10-digit mobile number" class="flex-1 min-w-0 px-3.5 py-3 bg-transparent text-base sm:text-sm font-mono font-semibold focus:outline-none" />
               </div>
               <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">One phone number can only be linked to one name. Same name can be used with different numbers.</p>
             </div>
@@ -389,39 +433,49 @@ function injectSharedShell() {
     ];
     headerMount.innerHTML = `
       <div id="globalAnnouncementBar" class="hidden w-full bg-indigo-600 text-white text-xs font-semibold">
-        <div class="max-w-6xl mx-auto px-4 py-2 flex items-center justify-center gap-2 text-center">
+        <div class="max-w-6xl mx-auto px-3 py-1.5 flex items-center justify-center gap-2 text-center">
           <span class="w-2 h-2 rounded-full bg-white anim-pulse-dot flex-shrink-0"></span>
-          <span id="globalAnnouncementText"></span>
+          <span id="globalAnnouncementText" class="truncate"></span>
         </div>
       </div>
-      <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800">
-        <div class="max-w-6xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
-          <a href="index.html" class="flex items-center gap-2.5 min-w-0 text-left">
-            <img src="group-dp.jpg" alt="HSLC Hub" class="w-9 h-9 rounded-xl object-cover shadow-sm flex-shrink-0 ring-1 ring-slate-200 dark:ring-slate-700" />
+      <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 w-full overflow-hidden">
+        <div class="max-w-6xl mx-auto px-2.5 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
+          <a href="index.html" class="flex items-center gap-2 min-w-0 flex-1 md:flex-none text-left">
+            <img src="group-dp.jpg" alt="HSLC Hub" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover shadow-sm flex-shrink-0 ring-1 ring-slate-200 dark:ring-slate-700" />
             <div class="min-w-0">
-              <div id="navAppName" class="font-display font-extrabold text-sm sm:text-base tracking-tight truncate leading-tight">HSLC Learning Hub</div>
-              <div id="navAppTagline" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 truncate">ASSEB Class 10 • 2027</div>
+              <div id="navAppName" class="font-display font-extrabold text-[13px] sm:text-base tracking-tight truncate leading-tight">HSLC Learning Hub</div>
+              <div id="navAppTagline" class="text-[10px] sm:text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 truncate hidden xs:block sm:block">ASSEB Class 10 • 2027</div>
             </div>
           </a>
-          <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-full">
+          <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-full flex-shrink-0">
             ${navItems.map(n => `
               <a href="${n.href}" data-nav="${n.id}" class="desk-nav px-3.5 py-1.5 rounded-full text-xs transition ${page === n.id
                 ? 'font-bold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
                 : 'font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}">${n.label}</a>
             `).join('')}
           </nav>
-          <div class="flex items-center gap-2 flex-shrink-0">
-            <button type="button" onclick="if(window.onManualRefresh)window.onManualRefresh();else syncSiteConfig(true);" title="Refresh live data" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button type="button" onclick="if(window.onManualRefresh)window.onManualRefresh();else syncSiteConfig(true);" title="Refresh live data" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
             </button>
-            <button type="button" onclick="toggleTheme()" aria-label="Toggle theme" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <button type="button" onclick="toggleTheme()" aria-label="Toggle theme" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition">
               <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
               <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
             </button>
-            <button type="button" onclick="openProfileModal()" class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-slate-900 dark:bg-slate-800 text-white border border-slate-800 dark:border-slate-700 hover:border-indigo-400 shadow-sm transition">
-              <div id="hdrAvatar" class="student-avatar-circle w-7 h-7 text-xs">S</div>
-              <span id="hdrName" class="text-[11px] sm:text-xs font-bold max-w-[66px] sm:max-w-[96px] truncate text-white">Student</span>
+            <button type="button" onclick="openProfileModal()" class="flex items-center gap-1.5 pl-1 pr-2 sm:pr-3 py-1 rounded-full bg-slate-900 dark:bg-slate-800 text-white border border-slate-800 dark:border-slate-700 hover:border-indigo-400 shadow-sm transition">
+              <div id="hdrAvatar" class="student-avatar-circle w-6 h-6 sm:w-7 sm:h-7 text-[11px] sm:text-xs">S</div>
+              <span id="hdrName" class="text-[11px] sm:text-xs font-bold max-w-[54px] sm:max-w-[92px] truncate text-white">Student</span>
             </button>
+          </div>
+        </div>
+        <!-- Live Moving Notice Marquee Bar -->
+        <div id="topNoticeTickerBar" class="hidden notice-ticker-bar">
+          <div class="notice-ticker-label">
+            <span class="w-2 h-2 rounded-full bg-amber-300 anim-pulse-dot"></span>
+            <span>Notice</span>
+          </div>
+          <div class="notice-ticker-viewport">
+            <div id="topNoticeTickerTrack" class="notice-ticker-track"></div>
           </div>
         </div>
       </header>
@@ -439,14 +493,14 @@ function injectSharedShell() {
       { id: 'contact', href: 'contact.html', label: 'More', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>' }
     ];
     mobNavMount.innerHTML = `
-      <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 pb-[env(safe-area-inset-bottom)]">
+      <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 pb-[env(safe-area-inset-bottom)]">
         <div class="grid grid-cols-6 h-16">
           ${mItems.map(m => `
-            <a href="${m.href}" data-mnav="${m.id}" class="mob-nav relative flex flex-col items-center justify-center gap-0.5 text-[10px] ${page === m.id
+            <a href="${m.href}" data-mnav="${m.id}" class="mob-nav relative flex flex-col items-center justify-center gap-0.5 text-[10px] min-w-0 ${page === m.id
               ? 'font-extrabold text-indigo-600 dark:text-indigo-400 before:content-[""] before:absolute before:top-0 before:w-8 before:h-0.5 before:rounded-full before:bg-indigo-600 dark:before:bg-indigo-400'
               : 'font-semibold text-slate-500 dark:text-slate-400'}">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${m.icon}</svg>
-              <span>${m.label}</span>
+              <span class="truncate">${m.label}</span>
             </a>
           `).join('')}
         </div>
@@ -504,7 +558,7 @@ async function handleIdentityGateSubmit(e) {
 
     if (existing && existing.name) {
       if (existing.status === 'banned') {
-        errEl.textContent = 'This phone number has been restricted by the Admin.';
+        errEl.textContent = 'This phone number has been restricted.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -601,11 +655,13 @@ function openProfileModal() {
   document.getElementById('profTestsCount').textContent = count;
   document.getElementById('profBestPct').textContent = best + '%';
   document.getElementById('profileModal').classList.remove('hidden');
+  pushOverlayHistory('profile', () => closeProfileModal(true));
   updateBodyScrollLock();
 }
-function closeProfileModal() {
+function closeProfileModal(fromPop = false) {
   const m = document.getElementById('profileModal');
   if (m) m.classList.add('hidden');
+  if (!fromPop) removeOverlayHistory('profile');
   updateBodyScrollLock();
 }
 function saveSchoolOnly(e) {
@@ -688,6 +744,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   initTheme();
   injectSharedShell();
   syncSiteConfig(false);
+  syncTopNoticeTicker();
+  setInterval(syncTopNoticeTicker, 30000);
   const ok = await verifySavedIdentityInBackground();
   HSLC.isReady = true;
   if (ok && typeof window.onIdentityReady === 'function') window.onIdentityReady();
