@@ -1,14 +1,22 @@
-# HSLC Learning Hub — Student Portal (Client Only)
+# HSLC Learning Hub — Pro Student App (Client-Only)
 
-Clean student-only build for **ASSEB Class 10 / HSLC 2027** with zero admin pages included.
+Android-first, offline-ready web app for ASSEB Class 10 (HSLC 2027) students with **zero admin files**.
 
-## Included Pages (Flat Root for GitHub Pages)
-- `index.html` — Home dashboard with live moving Notice marquee bar & animations
-- `videos.html` — Video Lectures with YouTube circular loading spinner, swipe-down to minimize, and Android Back button support
-- `ebooks.html` — Study eBooks & Notes with in-app reader
-- `mock.html` — Daily MCQ Mock Tests with timer & scorecard
-- `chat.html` — Ditto WhatsApp-style Group Chat with group profile picture
-- `contact.html` — Student profile, Founder/Educator details (`B.A, B.Ed • 5+ yrs of teaching experience`), and Developer credit
+## Included Features (1–9)
+1. **Daily Study Streak & XP Badges**
+2. **Offline Mode (PWA Service Worker + Install Banner)**
+3. **Top 10 Live Leaderboard**
+4. **Bookmarks & Watch Later** (Videos & eBooks)
+5. **WhatsApp-Style Group Chat** with Reply/Quote, Swipe-to-Reply, Emoji Reactions & Unread Badge
+6. **Smart Mistake Revision Quiz**
+7. **Board Exam Countdown & Daily Study Planner**
+8. **Auto-Resume Video Playback** + Live Docked YouTube Mini-Player (swipe down or Android Back)
+9. **Downloadable Scorecard PNG**
 
-## Deploy on GitHub Pages
-Upload all files in this ZIP directly to your repository root and enable **Settings → Pages → Branch: `main` / `/ (root)`**.
+## Strict Mock Test Rules
+- Countdown timer (auto-submits at `0:00`, turns red under 60s)
+- Single choice, mandatory selection before advancing
+- Single attempt per test (locked per phone + subject)
+
+## GitHub Pages Deployment (Flat Root)
+Upload **all files directly to your repository root** (do not put them in a subfolder), enable **Settings → Pages → Deploy from a branch (`main` / root)**. `.nojekyll` is already included.

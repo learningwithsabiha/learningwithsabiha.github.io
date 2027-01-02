@@ -17,71 +17,109 @@
 <body data-page="mock" class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased pb-24 md:pb-12">
   <div id="sharedHeaderMount"></div>
 
-  <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-5 sm:pt-7 space-y-6">
-    <!-- Lobby View -->
-    <section id="mockLobbyView" class="space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h1 class="text-2xl font-extrabold font-display">Daily MCQ Mock Tests</h1>
-          <p class="text-xs text-slate-500 mt-0.5">Select a subject to start your timed practice test.</p>
+  <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6 space-y-5 anim-page">
+    <!-- LOBBY VIEW -->
+    <div id="mockLobbyView" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h1 class="text-2xl font-extrabold font-display">Mock Tests</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Strict timed tests • 1 option required • 1 attempt per subject</p>
         </div>
-        <span id="mockNameBadge" class="inline-flex items-center px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-bold">Student</span>
+        <span id="mockNameBadge" class="w-fit px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-extrabold">Student</span>
       </div>
 
-      <div id="mockSubjectsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- #6 Smart Mistake Revision Quiz Banner -->
+      <div id="mistakeRevisionWrap" class="hidden rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 p-4 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-sm font-extrabold font-display">Smart Mistake Revision Quiz</div>
+          <p class="text-xs text-amber-50 mt-0.5"><span id="mistakeCountText">0</span> wrong questions saved from your tests. Practice them again to master every concept!</p>
+        </div>
+        <button type="button" onclick="startMistakeRevisionQuiz()" class="min-h-[42px] px-4 py-2 rounded-xl bg-white text-orange-600 text-xs font-extrabold shadow hover:bg-amber-50 active:scale-95 transition flex-shrink-0">Revise Mistakes →</button>
+      </div>
+
+      <!-- Subjects Grid -->
+      <div id="mockSubjectsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
         <div class="sm:col-span-2 lg:col-span-3 p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500">Loading mock tests...</div>
       </div>
 
-      <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-        <h2 class="font-extrabold font-display text-base">Your Recent Scores</h2>
-        <div id="pastResultsList" class="space-y-2"></div>
-      </div>
-    </section>
+      <!-- #3 Top 10 Leaderboard -->
+      <section class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold font-display">🏆 Top 10 Leaderboard</h2>
+          <span class="text-[11px] font-bold text-slate-500">Live Rankings</span>
+        </div>
+        <div id="leaderboardList" class="space-y-2">
+          <div class="text-xs text-slate-500 text-center py-4">Loading leaderboard...</div>
+        </div>
+      </section>
 
-    <!-- Quiz Runner View -->
-    <section id="mockQuizView" class="hidden max-w-2xl mx-auto space-y-5">
-      <div class="flex items-center justify-between gap-3">
-        <button type="button" onclick="exitQuizToLobby()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold">← Exit</button>
-        <div id="quizSubjectTitle" class="font-extrabold font-display text-sm truncate">Subject</div>
-        <div class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-mono text-xs font-extrabold">⏱ <span id="quizTimerText">0:00</span></div>
-      </div>
+      <!-- Past Attempts -->
+      <section class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-extrabold font-display">Your Recent Results</h2>
+        <div id="pastResultsList" class="space-y-2">
+          <div class="text-xs text-slate-500 text-center py-4">No test attempts yet.</div>
+        </div>
+      </section>
+    </div>
 
-      <div class="space-y-1.5">
-        <div id="quizProgressLabel" class="text-xs font-bold text-slate-500">Question 1 of 10</div>
-        <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-          <div id="quizProgressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width:10%"></div>
+    <!-- STRICT QUIZ VIEW -->
+    <div id="mockQuizView" class="hidden space-y-4">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 min-w-0">
+            <button type="button" onclick="confirmExitQuiz()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-500 hover:text-white text-xs font-extrabold flex items-center justify-center flex-shrink-0 transition" aria-label="Exit quiz">✕</button>
+            <div class="min-w-0">
+              <h2 id="quizSubjectTitle" class="text-sm sm:text-base font-extrabold truncate">Subject Test</h2>
+              <div id="quizProgressLabel" class="text-[11px] font-bold text-slate-500">Question 1 of 10</div>
+            </div>
+          </div>
+          <!-- Live Countdown Timer -->
+          <div id="quizTimerPill" class="px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold font-mono flex items-center gap-1.5 flex-shrink-0">
+            <span>⏱</span>
+            <span id="quizTimerText">10:00</span>
+          </div>
+        </div>
+        <div class="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div id="quizProgressBar" class="h-full bg-gradient-to-r from-indigo-600 to-violet-500 transition-all duration-300" style="width:0%"></div>
         </div>
       </div>
 
-      <div class="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
-        <h2 id="quizQuestionText" class="text-base sm:text-lg font-extrabold leading-snug">Question text</h2>
+      <!-- Question Card (shakes if user taps Next/Submit without selecting 1 option) -->
+      <div id="quizQuestionCard" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-4">
+        <div class="inline-flex px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10.5px] font-extrabold">Select 1 option to continue</div>
+        <h3 id="quizQuestionText" class="text-base sm:text-lg font-extrabold leading-snug">Question</h3>
         <div id="quizOptionsWrap" class="space-y-2.5"></div>
       </div>
 
-      <div class="flex items-center justify-between gap-3">
-        <button id="quizPrevBtn" type="button" onclick="prevQuizQuestion()" class="min-h-[46px] px-5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold disabled:opacity-40">← Previous</button>
-        <button id="quizNextBtn" type="button" onclick="nextQuizQuestion()" class="min-h-[46px] px-6 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md">Next →</button>
-        <button id="quizSubmitBtn" type="button" onclick="submitMockQuiz()" class="hidden min-h-[46px] px-6 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md">Submit Test ✓</button>
+      <!-- Navigation Actions -->
+      <div class="flex items-center justify-between gap-2.5 pt-1">
+        <button id="quizPrevBtn" type="button" onclick="prevQuizQuestion()" class="min-h-[46px] px-5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-extrabold disabled:opacity-40 active:scale-95 transition">← Prev</button>
+        <div class="flex items-center gap-2">
+          <button id="quizNextBtn" type="button" onclick="nextQuizQuestion()" class="min-h-[46px] px-6 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-lg active:scale-95 transition">Next →</button>
+          <button id="quizSubmitBtn" type="button" onclick="submitQuiz()" class="hidden min-h-[46px] px-6 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-lg active:scale-95 transition">Submit Test ✓</button>
+        </div>
       </div>
-    </section>
+    </div>
 
-    <!-- Scorecard Result View -->
-    <section id="mockResultView" class="hidden max-w-2xl mx-auto space-y-5">
-      <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-indigo-600 to-slate-900 text-white text-center space-y-3 shadow-xl">
-        <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-200">Official Scorecard</div>
+    <!-- RESULT VIEW -->
+    <div id="mockResultView" class="hidden space-y-4">
+      <div class="rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-6 text-white text-center shadow-xl space-y-2">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-100">Test Completed!</div>
         <div id="resPercentText" class="text-5xl font-extrabold font-display">0%</div>
-        <div id="resScoreLine" class="text-sm font-bold text-indigo-100">0 / 0 Correct</div>
-        <div id="resStudentLine" class="text-xs text-indigo-200/90">Student</div>
-        <div class="pt-2">
-          <button type="button" onclick="exitQuizToLobby()" class="min-h-[44px] px-6 py-2.5 rounded-2xl bg-white text-indigo-700 font-extrabold text-xs shadow-md">Back to Mock Tests</button>
+        <div id="resScoreLine" class="text-sm font-bold text-indigo-50">0 / 0 Correct</div>
+        <div id="resStudentLine" class="text-xs text-indigo-100/90">Student</div>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-3">
+          <!-- #9 Downloadable Scorecard PNG -->
+          <button type="button" onclick="downloadScorecardPng()" class="min-h-[44px] px-5 py-2.5 rounded-2xl bg-white text-indigo-700 text-xs font-extrabold shadow-lg hover:bg-indigo-50 active:scale-95 transition">⬇ Download Scorecard PNG</button>
+          <button type="button" onclick="backToMockLobby()" class="min-h-[44px] px-5 py-2.5 rounded-2xl bg-slate-900/35 border border-white/25 text-white text-xs font-extrabold hover:bg-slate-900/50 active:scale-95 transition">Back to Tests</button>
         </div>
       </div>
 
-      <div class="space-y-3">
-        <h3 class="font-extrabold font-display text-base">Answer Review</h3>
-        <div id="resReviewList" class="space-y-2.5"></div>
-      </div>
-    </section>
+      <section class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-extrabold font-display">Answer Review</h2>
+        <div id="resReviewList" class="space-y-3"></div>
+      </section>
+    </div>
   </main>
 
   <div id="sharedMobNavMount"></div>

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#4f46e5" />
-  <title>HSLC Learning Hub — ASSEB Class 10 (2027)</title>
+  <title>HSLC Learning Hub — ASSEB Class 10</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/jpeg" href="group-dp.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,104 +17,128 @@
 <body data-page="home" class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased pb-24 md:pb-12">
   <div id="sharedHeaderMount"></div>
 
-  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-4 sm:pt-7 space-y-7 anim-page">
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6 space-y-5 anim-page">
     <!-- Hero Banner -->
-    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 text-white p-5 sm:p-8 shadow-xl">
-      <div class="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full bg-emerald-400/25 blur-3xl anim-float-glow"></div>
-      <div class="pointer-events-none absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-indigo-300/25 blur-3xl anim-float-glow"></div>
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-5 sm:p-8 text-white shadow-xl">
+      <div class="hero-glow-a"></div>
+      <div class="hero-glow-b"></div>
+      <div class="relative z-10 grid md:grid-cols-3 gap-5 items-center">
+        <div class="md:col-span-2 space-y-3 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="heroBadgeText" class="px-3 py-1 rounded-full bg-white/15 backdrop-blur text-[11px] font-extrabold tracking-wide">ASSEB Class 10 • HSLC 2027</span>
+            <!-- #1 Daily Study Streak & XP Pill -->
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/25 border border-amber-200/40 text-[11px] font-extrabold text-amber-100">
+              <span>🔥 <span id="homeStreakCount">1</span>d Streak</span>
+              <span class="opacity-60">•</span>
+              <span>⚡ <span id="homeXpCount">0</span> XP</span>
+            </span>
+          </div>
+          <h1 id="heroTitleText" class="text-2xl sm:text-4xl font-extrabold font-display leading-tight">Master Class 10 with Focused Revision</h1>
+          <p id="heroSubtitleText" class="text-xs sm:text-sm text-indigo-100/95 max-w-xl leading-relaxed">Watch HD lectures, read clean chapter-wise eBooks, take strict timed mock tests, and clear doubts in our live WhatsApp-style Study Group.</p>
+          <p id="homeWelcomeLine" class="text-xs font-bold text-amber-200"></p>
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <a href="videos.html" class="min-h-[44px] px-5 py-2.5 rounded-2xl bg-white text-indigo-700 font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-lg hover:bg-indigo-50 active:scale-95 transition">▶ Watch Lectures</a>
+            <a href="mock.html" class="min-h-[44px] px-5 py-2.5 rounded-2xl bg-slate-900/35 border border-white/25 text-white font-extrabold text-xs sm:text-sm flex items-center gap-2 hover:bg-slate-900/50 active:scale-95 transition">📝 Take Mock Test</a>
+            <a id="heroChatBtn" href="chat.html" class="min-h-[44px] px-4 py-2.5 rounded-2xl bg-[#00a884] text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow hover:bg-[#008f70] active:scale-95 transition">💬 Study Group</a>
+          </div>
+        </div>
 
-      <div class="relative z-10 max-w-2xl space-y-3.5">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-[10.5px] sm:text-[11px] font-extrabold tracking-wide uppercase max-w-full">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 anim-pulse-dot flex-shrink-0"></span>
-          <span id="heroBadgeText" class="truncate">ASSEB CLASS 10 • HSLC 2027</span>
-        </div>
-        <div id="homeWelcomeLine" class="text-xs font-bold text-indigo-200 truncate">Welcome, Student</div>
-        <h1 id="heroTitleText" class="text-2xl sm:text-4xl font-extrabold font-display leading-tight tracking-tight">Master Your HSLC 2027 Board Exams</h1>
-        <p id="heroSubtitleText" class="text-xs sm:text-sm text-indigo-100/90 leading-relaxed">Daily MCQ mock tests, HD video lectures, study eBooks &amp; live WhatsApp-style doubt group guided by Sabiha Farhin Laskar.</p>
-        <div class="flex flex-wrap items-center gap-2 pt-1">
-          <a id="heroPrimaryBtn" href="mock.html" class="min-h-[44px] px-4 sm:px-5 py-2.5 rounded-2xl bg-white text-indigo-700 hover:bg-indigo-50 font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-md transition">Start Mock Test →</a>
-          <a id="heroSecondaryBtn" href="videos.html" class="min-h-[44px] px-4 sm:px-5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm flex items-center gap-2 backdrop-blur transition">Watch Lectures</a>
-          <a id="heroChatBtn" href="chat.html" class="min-h-[44px] px-4 sm:px-5 py-2.5 rounded-2xl bg-[#00a884] hover:bg-[#008f6f] text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-md transition">💬 Group Chat</a>
-        </div>
-      </div>
-
-      <!-- Live Stats Strip -->
-      <div class="relative z-10 grid grid-cols-3 gap-2 sm:gap-4 mt-6 pt-5 border-t border-white/15 max-w-lg">
-        <div class="p-2.5 sm:p-3 rounded-2xl bg-white/10 backdrop-blur text-center">
-          <div id="statHomeVideos" class="text-xl sm:text-2xl font-extrabold font-display">0</div>
-          <div class="text-[10.5px] sm:text-[11px] text-indigo-100 font-semibold">Lectures</div>
-        </div>
-        <div class="p-2.5 sm:p-3 rounded-2xl bg-white/10 backdrop-blur text-center">
-          <div id="statHomeEbooks" class="text-xl sm:text-2xl font-extrabold font-display">0</div>
-          <div class="text-[10.5px] sm:text-[11px] text-indigo-100 font-semibold">eBooks</div>
-        </div>
-        <div class="p-2.5 sm:p-3 rounded-2xl bg-white/10 backdrop-blur text-center">
-          <div id="statHomeMcqs" class="text-xl sm:text-2xl font-extrabold font-display">0</div>
-          <div class="text-[10.5px] sm:text-[11px] text-indigo-100 font-semibold">MCQs</div>
+        <!-- #7 Board Exam Countdown Card -->
+        <div class="rounded-2xl bg-slate-950/30 backdrop-blur border border-white/15 p-4 space-y-3 text-center">
+          <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-indigo-100">⏳ HSLC 2027 Countdown</div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="rounded-xl bg-white/15 p-2.5">
+              <div id="cdDays" class="text-xl sm:text-2xl font-extrabold font-display leading-none">--</div>
+              <div class="text-[9.5px] uppercase font-bold text-indigo-100 mt-1">Days</div>
+            </div>
+            <div class="rounded-xl bg-white/15 p-2.5">
+              <div id="cdHours" class="text-xl sm:text-2xl font-extrabold font-display leading-none">--</div>
+              <div class="text-[9.5px] uppercase font-bold text-indigo-100 mt-1">Hrs</div>
+            </div>
+            <div class="rounded-xl bg-white/15 p-2.5">
+              <div id="cdMins" class="text-xl sm:text-2xl font-extrabold font-display leading-none">--</div>
+              <div class="text-[9.5px] uppercase font-bold text-indigo-100 mt-1">Mins</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 pt-1 text-[10px] border-t border-white/15">
+            <div><span id="statHomeVideos" class="font-extrabold text-white block text-sm">0</span><span class="text-indigo-200">Videos</span></div>
+            <div><span id="statHomeEbooks" class="font-extrabold text-white block text-sm">0</span><span class="text-indigo-200">eBooks</span></div>
+            <div><span id="statHomeMcqs" class="font-extrabold text-white block text-sm">0</span><span class="text-indigo-200">MCQs</span></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Founder / Educator Highlight -->
-    <section class="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 anim-card">
+    <!-- Urgent / Red Education Notice Board -->
+    <section id="homeNoticesSection" class="rounded-3xl bg-white dark:bg-slate-900 border-2 border-red-200 dark:border-red-900/60 shadow-sm overflow-hidden">
+      <div class="px-4 py-3 bg-gradient-to-r from-red-600 to-rose-600 text-white flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-white animate-ping flex-shrink-0"></span>
+          <h2 class="text-sm sm:text-base font-extrabold font-display truncate">Notice Board</h2>
+        </div>
+        <span id="noticeCountBadge" class="px-2.5 py-0.5 rounded-full bg-white/20 text-[10.5px] font-extrabold flex-shrink-0">0 Updates</span>
+      </div>
+      <div id="noticesList" class="p-3.5 sm:p-4 space-y-2.5">
+        <div class="text-xs text-slate-500 text-center py-4">Loading latest notices...</div>
+      </div>
+    </section>
+
+    <!-- Founder / Mentor Strip -->
+    <section class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 shadow-sm">
       <div class="flex items-center gap-3.5 min-w-0">
-        <img src="group-dp.jpg" alt="HSLC 2027 Mentor" class="w-14 h-14 rounded-2xl object-cover ring-2 ring-indigo-500/30 flex-shrink-0" />
+        <img src="group-dp.jpg" alt="HSLC 2027 Group" class="w-14 h-14 rounded-2xl object-cover shadow ring-2 ring-indigo-500/20 flex-shrink-0" />
         <div class="min-w-0">
-          <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Founder &amp; Lead Educator</div>
-          <div id="homeFounderName" class="font-extrabold font-display text-base sm:text-lg truncate">Sabiha Farhin Laskar</div>
-          <div id="homeFounderQual" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">B.A, B.Ed • 5+ yrs of teaching experience</div>
+          <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Educator &amp; Mentor</div>
+          <div id="homeFounderName" class="text-base font-extrabold font-display truncate">Sabiha Farhin Laskar</div>
+          <div id="homeFounderQual" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">B.A, B.Ed • 5+ yrs of teaching experience</div>
         </div>
       </div>
-      <a href="contact.html" class="min-h-[42px] px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-bold flex items-center gap-1.5 transition flex-shrink-0">Contact Mentor →</a>
+      <a href="contact.html" class="min-h-[42px] px-4 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-xs font-extrabold text-center flex items-center justify-center flex-shrink-0 transition">Contact &amp; Saved →</a>
     </section>
 
-    <!-- Quick Access Cards -->
-    <section id="homeQuickAccessSection" class="space-y-3">
-      <h2 class="font-extrabold font-display text-lg">Quick Access</h2>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <a href="videos.html" data-quick="videos" class="card-interactive p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 shadow-sm space-y-2 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-lg">🎬</div>
-          <div class="font-bold text-sm truncate">Video Lectures</div>
-          <div class="text-[11px] text-slate-500 truncate">HD lessons &amp; doubts</div>
-        </a>
-        <a href="ebooks.html" data-quick="ebooks" class="card-interactive p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-400 shadow-sm space-y-2 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg">📖</div>
-          <div class="font-bold text-sm truncate">eBooks &amp; Notes</div>
-          <div class="text-[11px] text-slate-500 truncate">Read notes in-app</div>
-        </a>
-        <a href="mock.html" data-quick="mock" class="card-interactive p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 shadow-sm space-y-2 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg">📝</div>
-          <div class="font-bold text-sm truncate">Mock Tests</div>
-          <div class="text-[11px] text-slate-500 truncate">Daily MCQ practice</div>
-        </a>
-        <a href="chat.html" data-quick="chat" class="card-interactive p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#00a884] shadow-sm space-y-2 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-[#00a884] flex items-center justify-center text-lg">💬</div>
-          <div class="font-bold text-sm truncate">Group Chat</div>
-          <div class="text-[11px] text-slate-500 truncate">Live study doubts</div>
-        </a>
-      </div>
+    <!-- Quick Access Tiles -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <a href="videos.html" class="card-press p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+        <div class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-lg">▶</div>
+        <div class="font-extrabold text-sm">Video Lectures</div>
+        <div class="text-[11px] text-slate-500">Auto-resume &amp; mini player</div>
+      </a>
+      <a href="ebooks.html" class="card-press p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg">📚</div>
+        <div class="font-extrabold text-sm">eBooks</div>
+        <div class="text-[11px] text-slate-500">Clean chapter-wise reader</div>
+      </a>
+      <a href="mock.html" class="card-press p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+        <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-lg">⏱</div>
+        <div class="font-extrabold text-sm">Mock Tests</div>
+        <div class="text-[11px] text-slate-500">Strict timer &amp; Leaderboard</div>
+      </a>
+      <a href="chat.html" class="card-press p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-[#00a884] flex items-center justify-center text-lg">💬</div>
+        <div class="font-extrabold text-sm">Study Group</div>
+        <div class="text-[11px] text-slate-500">Replies &amp; reactions</div>
+      </a>
     </section>
 
-    <!-- Live Notice Board -->
-    <section id="homeNoticesSection" class="space-y-3 scroll-mt-24">
+    <!-- #7 Interactive Study Planner Checklist -->
+    <section class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3">
       <div class="flex items-center justify-between gap-2">
-        <h2 class="font-extrabold font-display text-lg">Live Notice Board</h2>
-        <span id="noticeCountBadge" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-[11px] font-bold">Live</span>
+        <div class="min-w-0">
+          <h2 class="text-base font-extrabold font-display">Daily Study Planner</h2>
+          <p class="text-[11px] text-slate-500">Tick completed goals to stay HSLC-ready &amp; earn XP</p>
+        </div>
+        <span id="plannerPctBadge" class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-extrabold flex-shrink-0">0%</span>
       </div>
-      <div id="noticesList" class="grid sm:grid-cols-2 gap-3.5">
-        <div class="sm:col-span-2 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500">Loading live notices...</div>
-      </div>
+      <div id="studyPlannerList" class="grid sm:grid-cols-2 gap-2"></div>
     </section>
 
-    <!-- Latest Video Lectures -->
+    <!-- Latest Videos Preview -->
     <section id="homeLatestVideosSection" class="space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="font-extrabold font-display text-lg">Latest Video Lectures</h2>
-        <a href="videos.html" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">View All →</a>
+      <div class="flex items-center justify-between">
+        <h2 class="text-base sm:text-lg font-extrabold font-display">Latest Lectures</h2>
+        <a href="videos.html" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">View all →</a>
       </div>
-      <div id="homeLatestVideos" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div class="sm:col-span-2 lg:col-span-3 p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500">Loading latest lectures...</div>
-      </div>
+      <div id="homeLatestVideos" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
   </main>
 

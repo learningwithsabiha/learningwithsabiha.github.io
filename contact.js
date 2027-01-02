@@ -1,4 +1,4 @@
-// ==================== CONTACT / MORE PAGE (contact.js) ====================
+// ==================== CONTACT / MORE PAGE + SAVED BOOKMARKS (contact.js) ====================
 window.renderContactProfile = function () {
   const name = displayName();
   const phone = displayPhone();
@@ -7,6 +7,9 @@ window.renderContactProfile = function () {
   document.getElementById('moreFullName').textContent = name;
   document.getElementById('moreClassInfo').textContent = `${school}${phone ? ' • +91 ' + phone : ''}`;
   document.getElementById('moreStatsLine').textContent = `${HSLC.localResults.length} mock test${HSLC.localResults.length === 1 ? '' : 's'} saved on this device`;
+  if (typeof renderBookmarksListInto === 'function') {
+    renderBookmarksListInto('moreBookmarksList');
+  }
 };
 
 window.onIdentityReady = function () {
@@ -64,6 +67,12 @@ function closeProtectedDevPhoto(fromPop = false) {
   if (!fromPop) removeOverlayHistory('devPhoto');
   updateBodyScrollLock();
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof renderBookmarksListInto === 'function') {
+    renderBookmarksListInto('moreBookmarksList');
+  }
+});
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !document.getElementById('devPhotoModal').classList.contains('hidden')) {

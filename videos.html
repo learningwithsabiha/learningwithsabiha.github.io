@@ -14,10 +14,10 @@
   <script>tailwind.config = { darkMode: 'class' };</script>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body data-page="videos" class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased pb-24 md:pb-12">
+<body data-page="videos" class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased pb-28 md:pb-12">
   <div id="sharedHeaderMount"></div>
 
-  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-5 sm:pt-7 space-y-5 anim-page">
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6 space-y-4 anim-page">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="min-w-0">
         <h1 class="text-2xl font-extrabold font-display">Video Lectures</h1>
@@ -33,139 +33,140 @@
     </div>
   </main>
 
-  <!-- YouTube-Style Watch Overlay (Swipe Down to Minimize — No Minimize Button!) -->
-  <div id="ytWatchShell" class="hidden fixed inset-0 z-[90] bg-slate-50 dark:bg-slate-950 flex flex-col">
-    <!-- Subtle Swipe-Down Drag Handle Bar -->
-    <div id="ytDragBar" class="yt-expanded-only flex flex-col items-center justify-center pt-2 pb-1.5 px-4 bg-black text-white flex-shrink-0 touch-none select-none cursor-grab">
+  <!-- REAL YOUTUBE-STYLE LIVE DOCKED WATCH SHELL (Swipe down or Android Back to minimize — live video keeps playing!) -->
+  <div id="ytWatchShell" class="hidden yt-expanded">
+    <!-- Drag Handle Bar (Expanded only; swipe down to minimize) -->
+    <div id="ytDragBar" class="flex flex-col items-center justify-center pt-2 pb-1.5 px-4 bg-black text-white flex-shrink-0 touch-none cursor-grab">
       <div class="yt-drag-handle"></div>
     </div>
 
-    <!-- Main Scrollable Watch Body -->
-    <div class="yt-expanded-only flex-1 min-h-0 overflow-y-auto overflow-x-hidden scroll-panel">
-      <div class="max-w-6xl mx-auto w-full lg:grid lg:grid-cols-3 lg:gap-6 lg:p-5">
-        <div class="lg:col-span-2 space-y-4 min-w-0">
-          <!-- Video Stage -->
-          <div id="ytStageWrap" class="relative w-full aspect-video bg-black lg:rounded-2xl overflow-hidden shadow-xl">
-            <video id="ytNativeVideo" playsinline webkit-playsinline preload="metadata" class="w-full h-full object-contain"></video>
-            <iframe id="ytEmbedIframe" class="hidden w-full h-full border-0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    <!-- Unified Video Row: single live stage stays mounted when minimized -->
+    <div id="ytWatchRow">
+      <div id="ytStageHost" onclick="onMiniStageClick()">
+        <div id="ytStageWrap" class="relative w-full h-full bg-black overflow-hidden">
+          <video id="ytNativeVideo" playsinline webkit-playsinline preload="metadata" class="w-full h-full object-contain"></video>
+          <iframe id="ytEmbedIframe" class="hidden w-full h-full border-0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
 
-            <!-- YouTube Circular Moving Arc Loading Animation -->
-            <div id="ytLoadingSpinner" class="hidden absolute inset-0 z-20 bg-black/55 flex flex-col items-center justify-center gap-2.5 pointer-events-none">
-              <svg class="yt-spinner-svg" viewBox="25 25 50 50">
-                <circle class="yt-spinner-circle" cx="50" cy="50" r="20" fill="none" stroke-width="4" stroke-miterlimit="10" />
-              </svg>
-              <span id="ytSpinnerLabel" class="text-[11px] font-bold text-white/90 tracking-wide">Loading video...</span>
-            </div>
+          <!-- YouTube Circular Arc Loading Animation -->
+          <div id="ytLoadingSpinner" class="hidden absolute inset-0 z-20 bg-black/55 flex flex-col items-center justify-center gap-2 pointer-events-none">
+            <svg class="yt-spinner-svg" viewBox="25 25 50 50">
+              <circle class="yt-spinner-circle" cx="50" cy="50" r="20" fill="none" stroke-width="4" stroke-miterlimit="10" />
+            </svg>
+            <span id="ytSpinnerLabel" class="text-[11px] font-bold text-white/90 tracking-wide">Loading video...</span>
+          </div>
 
-            <!-- Playback Error Overlay with Retry -->
-            <div id="ytErrorOverlay" class="hidden absolute inset-0 z-30 bg-slate-950/90 text-white flex flex-col items-center justify-center p-5 text-center gap-3">
-              <div class="text-2xl">⚠️</div>
-              <p id="ytErrorText" class="text-xs text-slate-300 max-w-xs leading-relaxed">Video could not be loaded.</p>
-              <div class="flex items-center gap-2 flex-wrap justify-center">
-                <button type="button" onclick="retryCurrentVideo()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold">↻ Retry</button>
-                <a id="ytOpenExternalBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">Open Externally ↗</a>
-              </div>
-            </div>
-
-            <!-- Center Play Button Overlay -->
-            <button id="ytCenterPlayBtn" type="button" onclick="toggleVideoPlay()" aria-label="Play video" class="hidden absolute inset-0 z-15 m-auto w-16 h-16 rounded-full bg-indigo-600/95 hover:bg-indigo-500 text-white flex items-center justify-center shadow-2xl ring-4 ring-white/25 transition">
-              <svg class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            </button>
-
-            <!-- Double-Tap 10s Seek + Swipe Down Layer -->
-            <div id="ytDoubleTapLayer" class="absolute inset-0 z-10 flex items-center justify-between px-6 pointer-events-auto">
-              <div id="ytSeekLeftBadge" class="hidden px-3.5 py-2 rounded-full bg-black/75 text-white text-xs font-extrabold">« 10s</div>
-              <div id="ytSeekRightBadge" class="hidden px-3.5 py-2 rounded-full bg-black/75 text-white text-xs font-extrabold ml-auto">10s »</div>
-            </div>
-
-            <!-- Compact Custom Controls Bar (Fits 360px Android with Zero Overflow) -->
-            <div id="ytNativeControls" class="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-2.5 sm:px-3 pt-6 pb-2 text-white space-y-1 transition-opacity">
-              <input id="ytSeekRange" type="range" min="0" max="100" value="0" onmousedown="this._dragging=true" onmouseup="this._dragging=false" ontouchstart="this._dragging=true" ontouchend="this._dragging=false" oninput="onSeekInput(this.value)" class="w-full accent-indigo-500 cursor-pointer h-1.5" />
-              <div class="flex items-center justify-between gap-1 text-xs min-w-0">
-                <div class="flex items-center gap-1.5 min-w-0">
-                  <button type="button" onclick="toggleVideoPlay()" aria-label="Play or pause" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center flex-shrink-0">
-                    <svg id="ytPlayIcon" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                    <svg id="ytPauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-                  </button>
-                  <button type="button" onclick="seekVideoBy(-10)" class="hidden sm:inline-flex px-2 py-1 rounded bg-white/10 text-[11px] font-bold">-10s</button>
-                  <button type="button" onclick="seekVideoBy(10)" class="hidden sm:inline-flex px-2 py-1 rounded bg-white/10 text-[11px] font-bold">+10s</button>
-                  <span class="font-mono text-[10.5px] sm:text-[11px] whitespace-nowrap"><span id="ytCurTime">0:00</span> / <span id="ytDurTime">0:00</span></span>
-                </div>
-                <div class="flex items-center gap-1 flex-shrink-0">
-                  <select id="ytSpeedSelect" onchange="changeVideoSpeed(this.value)" class="bg-white/15 text-white text-[10.5px] font-bold rounded-lg px-1 py-1 focus:outline-none">
-                    <option value="0.75" class="text-black">0.75x</option>
-                    <option value="1" selected class="text-black">1x</option>
-                    <option value="1.25" class="text-black">1.25x</option>
-                    <option value="1.5" class="text-black">1.5x</option>
-                    <option value="2" class="text-black">2x</option>
-                  </select>
-                  <button id="ytMuteBtn" type="button" onclick="toggleVideoMute()" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/10 flex items-center justify-center text-xs">🔊</button>
-                  <button type="button" onclick="toggleVideoFullscreen()" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/10 flex items-center justify-center text-xs">⛶</button>
-                </div>
-              </div>
+          <!-- Error Overlay -->
+          <div id="ytErrorOverlay" class="hidden absolute inset-0 z-30 bg-slate-950/90 text-white flex flex-col items-center justify-center p-4 text-center gap-2.5">
+            <div class="text-xl">⚠️</div>
+            <p id="ytErrorText" class="text-xs text-slate-300 max-w-xs leading-relaxed">Video could not be loaded.</p>
+            <div class="flex items-center gap-2 flex-wrap justify-center">
+              <button type="button" onclick="retryCurrentVideo()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold">↻ Retry</button>
+              <a id="ytOpenExternalBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">Open Externally ↗</a>
             </div>
           </div>
 
-          <!-- Video Info & Actions -->
-          <div class="px-3.5 lg:px-0 space-y-3 min-w-0">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span id="ytSubjectBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-[11px] font-bold">Class 10</span>
-                <span id="ytDateText" class="text-xs text-slate-500">Latest</span>
-              </div>
-              <button type="button" onclick="closeYtPlayer()" class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 hover:bg-rose-500 hover:text-white text-xs font-bold flex items-center justify-center transition" aria-label="Close video">✕</button>
-            </div>
-            <h2 id="ytTitle" class="text-lg sm:text-xl font-extrabold font-display leading-snug break-words">Video Title</h2>
-            <div class="flex flex-wrap items-center justify-between gap-3 py-2 border-y border-slate-200 dark:border-slate-800">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <img src="group-dp.jpg" alt="" class="w-9 h-9 rounded-full object-cover flex-shrink-0" />
-                <div class="min-w-0">
-                  <div id="ytEducatorName" class="text-xs font-extrabold truncate">Sabiha Farhin Laskar</div>
-                  <div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold truncate">B.A, B.Ed • 5+ yrs experience</div>
-                </div>
-              </div>
-              <button id="ytLikeBtn" type="button" onclick="toggleVideoLike()" class="min-h-[40px] px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold flex items-center gap-2 transition flex-shrink-0">
-                <span>👍 Like</span>
-                <span id="ytLikeCount">0</span>
-              </button>
-            </div>
-            <p id="ytDescription" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed whitespace-pre-line break-words"></p>
+          <!-- Center Play Button -->
+          <button id="ytCenterPlayBtn" type="button" onclick="toggleVideoPlay()" aria-label="Play video" class="hidden absolute inset-0 z-15 m-auto w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-indigo-600/95 hover:bg-indigo-500 text-white flex items-center justify-center shadow-2xl ring-4 ring-white/25 transition">
+            <svg class="w-7 h-7 sm:w-8 sm:h-8 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </button>
 
-            <!-- Comments Section -->
-            <div class="pt-3 space-y-3 pb-6">
-              <h3 class="font-extrabold text-sm">Doubts &amp; Comments (<span id="ytCommentCount">0</span>)</h3>
-              <form onsubmit="postVideoComment(event)" class="flex items-center gap-2">
-                <input id="ytCommentInput" type="text" maxlength="400" placeholder="Ask a doubt about this lecture..." class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-                <button type="submit" class="min-h-[44px] px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex-shrink-0">Post</button>
-              </form>
-              <div id="ytCommentsList" class="space-y-2.5"></div>
+          <!-- Double-Tap Seek + Swipe-Down Gesture Layer -->
+          <div id="ytDoubleTapLayer" class="absolute inset-0 z-10 flex items-center justify-between px-5 pointer-events-auto">
+            <div id="ytSeekLeftBadge" class="hidden px-3 py-1.5 rounded-full bg-black/75 text-white text-xs font-extrabold">« 10s</div>
+            <div id="ytSeekRightBadge" class="hidden px-3 py-1.5 rounded-full bg-black/75 text-white text-xs font-extrabold ml-auto">10s »</div>
+          </div>
+
+          <!-- Native Controls Bar -->
+          <div id="ytNativeControls" class="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-2.5 sm:px-3 pt-5 pb-2 text-white space-y-1 transition-opacity">
+            <input id="ytSeekRange" type="range" min="0" max="100" value="0" onmousedown="this._dragging=true" onmouseup="this._dragging=false" ontouchstart="this._dragging=true" ontouchend="this._dragging=false" oninput="onSeekInput(this.value)" class="w-full accent-indigo-500 cursor-pointer h-1.5" />
+            <div class="flex items-center justify-between gap-1 text-xs min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <button type="button" onclick="toggleVideoPlay()" aria-label="Play or pause" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center flex-shrink-0">
+                  <svg id="ytPlayIcon" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  <svg id="ytPauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                </button>
+                <button type="button" onclick="seekVideoBy(-10)" class="hidden sm:inline-flex px-2 py-1 rounded bg-white/10 text-[11px] font-bold">-10s</button>
+                <button type="button" onclick="seekVideoBy(10)" class="hidden sm:inline-flex px-2 py-1 rounded bg-white/10 text-[11px] font-bold">+10s</button>
+                <span class="font-mono text-[10.5px] sm:text-[11px] whitespace-nowrap"><span id="ytCurTime">0:00</span> / <span id="ytDurTime">0:00</span></span>
+              </div>
+              <div class="flex items-center gap-1 flex-shrink-0">
+                <select id="ytSpeedSelect" onchange="changeVideoSpeed(this.value)" class="bg-white/15 text-white text-[10.5px] font-bold rounded-lg px-1 py-1 focus:outline-none">
+                  <option value="0.75" class="text-black">0.75x</option>
+                  <option value="1" selected class="text-black">1x</option>
+                  <option value="1.25" class="text-black">1.25x</option>
+                  <option value="1.5" class="text-black">1.5x</option>
+                  <option value="2" class="text-black">2x</option>
+                </select>
+                <button id="ytMuteBtn" type="button" onclick="toggleVideoMute()" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/10 flex items-center justify-center text-xs">🔊</button>
+                <button type="button" onclick="toggleVideoFullscreen()" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/10 flex items-center justify-center text-xs">⛶</button>
+              </div>
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- Up Next Column -->
-        <aside class="px-3.5 pb-8 lg:px-0 space-y-3 min-w-0">
-          <h3 class="font-extrabold text-sm">Up Next</h3>
-          <div id="ytUpNextList" class="space-y-2"></div>
-        </aside>
+      <!-- Mini-Player Right Meta & Controls (Visible ONLY when docked/minimized) -->
+      <div id="ytMiniBarMeta" class="hidden items-center gap-2 px-2.5 flex-1 min-w-0">
+        <button type="button" onclick="expandYtPlayer()" class="flex-1 min-w-0 text-left">
+          <div id="miniTitle" class="text-xs font-extrabold truncate text-white">Video</div>
+          <div id="miniSub" class="text-[10.5px] text-slate-400 truncate">Tap to expand</div>
+        </button>
+        <button type="button" onclick="toggleVideoPlay()" aria-label="Play or pause" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center flex-shrink-0">
+          <svg id="miniPlayIcon" class="w-4 h-4 ml-0.5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="miniPauseIcon" class="w-4 h-4 text-white hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+        </button>
+        <button type="button" onclick="closeYtPlayer()" aria-label="Close mini player" class="w-9 h-9 rounded-full bg-white/10 hover:bg-rose-600 flex items-center justify-center text-xs font-bold text-white flex-shrink-0">✕</button>
       </div>
     </div>
 
-    <!-- Minimized Floating Bar (Swipe Down on Video or Press Android Back) -->
-    <div class="yt-mini-only hidden fixed bottom-20 md:bottom-4 right-3 left-3 md:left-auto md:w-96 z-[92] bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 p-2.5 flex items-center justify-between gap-3">
-      <button type="button" onclick="expandYtPlayer()" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
-        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center flex-shrink-0">▶</div>
-        <div class="min-w-0">
-          <div id="miniTitle" class="text-xs font-bold truncate">Video</div>
-          <div id="miniSub" class="text-[10px] text-slate-400 truncate">Tap to expand</div>
+    <!-- Scrollable Video Meta, Bookmarks, Like, Doubts & Up Next (Expanded only) -->
+    <div id="ytWatchMetaScroll" class="scroll-panel">
+      <div class="max-w-5xl mx-auto px-3.5 sm:px-5 py-4 lg:grid lg:grid-cols-3 lg:gap-6 space-y-5 lg:space-y-0">
+        <div class="lg:col-span-2 space-y-3 min-w-0">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="ytSubjectBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-[11px] font-bold">Class 10</span>
+              <span id="ytDateText" class="text-xs text-slate-500">Latest</span>
+            </div>
+            <button type="button" onclick="closeYtPlayer()" class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 hover:bg-rose-500 hover:text-white text-xs font-bold flex items-center justify-center transition" aria-label="Close video">✕</button>
+          </div>
+
+          <h2 id="ytTitle" class="text-lg sm:text-xl font-extrabold font-display leading-snug break-words">Video Title</h2>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 py-2.5 border-y border-slate-200 dark:border-slate-800">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="group-dp.jpg" alt="" class="w-9 h-9 rounded-full object-cover flex-shrink-0" />
+              <div class="min-w-0">
+                <div id="ytEducatorName" class="text-xs font-extrabold truncate">Sabiha Farhin Laskar</div>
+                <div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold truncate">B.A, B.Ed • 5+ yrs experience</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <!-- #4 Watch Later / Bookmark Button -->
+              <button id="ytBookmarkBtn" type="button" onclick="toggleCurrentVideoBookmark()" class="min-h-[40px] px-3.5 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">🔖 Save</button>
+              <button id="ytLikeBtn" type="button" onclick="toggleVideoLike()" class="min-h-[40px] px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold flex items-center gap-2 transition active:scale-95">
+                <span>👍</span>
+                <span id="ytLikeCount">0</span>
+              </button>
+            </div>
+          </div>
+
+          <p id="ytDescription" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed whitespace-pre-line break-words"></p>
+
+          <div class="pt-3 space-y-3 pb-4">
+            <h3 class="font-extrabold text-sm">Doubts &amp; Comments (<span id="ytCommentCount">0</span>)</h3>
+            <form onsubmit="postVideoComment(event)" class="flex items-center gap-2">
+              <input id="ytCommentInput" type="text" maxlength="400" placeholder="Ask a doubt about this lecture..." class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="submit" class="min-h-[44px] px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex-shrink-0">Post</button>
+            </form>
+            <div id="ytCommentsList" class="space-y-2.5"></div>
+          </div>
         </div>
-      </button>
-      <div class="flex items-center gap-1.5 flex-shrink-0">
-        <button type="button" onclick="toggleVideoPlay()" class="w-9 h-9 rounded-xl bg-slate-800 flex items-center justify-center">
-          <svg id="miniPlayIcon" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-          <svg id="miniPauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-        </button>
-        <button type="button" onclick="closeYtPlayer()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-600 flex items-center justify-center text-xs font-bold">✕</button>
+
+        <aside class="space-y-3 min-w-0 pb-10">
+          <h3 class="font-extrabold text-sm">Up Next</h3>
+          <div id="ytUpNextList" class="space-y-2"></div>
+        </aside>
       </div>
     </div>
   </div>
