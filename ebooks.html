@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#059669" />
+  <title>JSON eBooks &amp; Notes — HSLC Learning Hub</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/jpeg" href="assets/group-dp.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="ebooks" class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased pb-24 md:pb-12">
+  <div id="sharedHeaderMount"></div>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-5 sm:pt-7 space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-extrabold font-display">Interactive eBooks &amp; Notes</h1>
+        <p id="ebooksCountLabel" class="text-xs text-slate-500 mt-0.5">Loading eBooks...</p>
+      </div>
+      <input id="ebookSearchInput" type="search" oninput="renderEbooksGrid()" placeholder="Search eBooks or chapters..." class="w-full sm:w-72 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+    </div>
+
+    <div id="ebookSubjectChips" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+    <div id="ebooksGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="sm:col-span-2 lg:col-span-3 p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500">Loading eBooks...</div>
+    </div>
+  </main>
+
+  <!-- Native In-App JSON eBook Reader Modal -->
+  <div id="ebookReaderModal" class="hidden fixed inset-0 z-[95] bg-slate-50 dark:bg-slate-950 flex flex-col">
+    <div class="flex items-center justify-between gap-3 px-3 sm:px-5 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex-shrink-0">
+      <div class="min-w-0">
+        <h2 id="readerBookTitle" class="font-extrabold font-display text-sm sm:text-base truncate">eBook Reader</h2>
+        <div id="readerBookMeta" class="text-[11px] text-slate-500 truncate">ASSEB Class 10</div>
+      </div>
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <button type="button" onclick="adjustReaderFont(-1)" title="Decrease font" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">A-</button>
+        <button type="button" onclick="adjustReaderFont(1)" title="Increase font" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">A+</button>
+        <button type="button" onclick="window.print()" title="Print notes" class="hidden sm:flex px-3 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold items-center">🖨️ Print</button>
+        <button type="button" onclick="closeEbookReader()" class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-extrabold">✕</button>
+      </div>
+    </div>
+
+    <div class="px-3 sm:px-5 py-2.5 bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center gap-2.5 flex-shrink-0">
+      <div id="readerChapterPills" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 flex-1"></div>
+      <input id="readerSearchInput" type="search" oninput="renderReaderBody()" placeholder="Search inside book..." class="w-full sm:w-56 px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+    </div>
+
+    <div class="flex-1 min-h-0 overflow-y-auto scroll-panel">
+      <div id="readerContentArea" class="max-w-3xl mx-auto p-4 sm:p-6 space-y-5"></div>
+    </div>
+  </div>
+
+  <div id="sharedMobNavMount"></div>
+
+  <script src="js/common.js"></script>
+  <script src="js/ebooks.js"></script>
+</body>
+</html>

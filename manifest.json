@@ -1,10 +1,17 @@
 {
-  "name": "HSLC Learning Hub \u2014 ASSEB 2027",
+  "name": "HSLC Learning Hub — ASSEB 2027",
   "short_name": "HSLC Hub",
-  "description": "ASSEB Class 10 (HSLC 2027) Video Lectures, Notes, eBooks & Daily Mock Tests by Sabiha Farhin Laskar.",
+  "description": "ASSEB Class 10 (HSLC 2027) Video Lectures, JSON eBooks, Daily Mock Tests & WhatsApp-style Study Group by Sabiha Farhin Laskar (B.A, B.Ed).",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0B1120",
   "theme_color": "#4F46E5",
-  "orientation": "any"
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "assets/group-dp.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
 }
